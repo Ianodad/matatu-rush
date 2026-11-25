@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var MR = window.MR = {};
-  MR.VERSION = '1.0.0';
+  MR.VERSION = '1.1.0';
   MR.LANES = 4;
 
   /* Seeded PRNG (mulberry32). All gameplay randomness goes through one of these. */
@@ -42,31 +42,57 @@
     return out;
   })();
 
-  /* localStorage wrapper that never throws; falls back to memory. */
+  /* Storage key namespace. Default 'matatuRush' keeps every existing key name, so tests and a same-folder
+     file:// open are unchanged. A <meta name="matatu-store-ns" content="matatuCareer"> in the page (the
+     publish copy uses this) remaps keys that start with "matatuRush." so this build does not read or write
+     the live game's keys when both are served from the same origin (ianodad.github.io). storeKey is
+     identity when the namespace is matatuRush. The meta applies only when its content matches
+     /^[A-Za-z][A-Za-z0-9]+$/ and is not "matatuRush". Missing, empty, spaces, path-like or "matatuRush"
+     content leaves the default, so an explicit "matatuRush" cannot pass as a separate namespace. */
+  MR.STORE_NS = 'matatuRush';
+  try {
+    var nsEl = window.document && window.document.querySelector && window.document.querySelector('meta[name="matatu-store-ns"]');
+    var nsVal = nsEl && nsEl.getAttribute('content');
+    if (nsVal && nsVal !== 'matatuRush' && /^[A-Za-z][A-Za-z0-9]+$/.test(nsVal)) MR.STORE_NS = nsVal;
+  } catch (eNs) { /* no document, as in some Node boots: stay on the default */ }
+  MR.storeKey = function (k) {
+    if (typeof k === 'string' && k.indexOf('matatuRush.') === 0) return MR.STORE_NS + k.slice('matatuRush'.length);
+    return k;
+  };
+
+  /* localStorage wrapper that never throws; falls back to memory.
+     state(): 'ok' while localStorage works, 'none' when it was unavailable from the start (private mode, blocked on
+     file://), 'failed' after a read or write failed part way through a session (GAME-SYSTEM 12.6). After a failure the
+     rest of the session is memory only: no further localStorage reads or writes, so a later read can never return an
+     older stored value in place of newer progress. With working storage get and set behave exactly as in v1.0.0. */
   MR.store = (function () {
     var mem = {};
     var ls = null;
     var ok = true;
+    var state = 'ok';
     try {
       ls = window.localStorage;
-      var probe = 'matatuRush.__probe';
+      var probe = MR.storeKey('matatuRush.__probe');
       ls.setItem(probe, '1');
       ls.removeItem(probe);
     } catch (e) {
       ls = null;
       ok = false;
+      state = 'none';
     }
+    function fail() { ls = null; ok = false; if (state === 'ok') state = 'failed'; }
     return {
       isOk: function () { return ok; },
+      state: function () { return state; },
       get: function (key, def) {
         var v = null;
-        try { if (ls) v = ls.getItem(key); } catch (e) { ok = false; }
+        try { if (ls) v = ls.getItem(MR.storeKey(key)); } catch (e) { fail(); }
         if (v === null || v === undefined) v = Object.prototype.hasOwnProperty.call(mem, key) ? mem[key] : null;
         return (v === null || v === undefined) ? def : v;
       },
       set: function (key, value) {
         mem[key] = String(value);
-        try { if (ls) ls.setItem(key, String(value)); } catch (e) { ok = false; }
+        try { if (ls) ls.setItem(MR.storeKey(key), String(value)); } catch (e) { fail(); }
       }
     };
   })();

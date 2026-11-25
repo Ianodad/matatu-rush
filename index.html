@@ -17,10 +17,12 @@
       <span class="lbl">FARE</span>
       <span id="score" class="val">KSh 0</span>
       <span id="best" class="sub">BEST KSh 0</span>
+      <span id="rChip" class="rchip" aria-live="off" hidden>Respect +0</span>
     </div>
     <div class="hud-mid">
       <span id="zone" class="zone">TOM MBOYA ST</span>
       <span id="speed" class="sub">0 km/h</span>
+      <span id="kBadge" class="kbadge" role="img" aria-label="Compliant: papers in order" hidden><svg class="tk" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="kBadgeT">COMPLIANT</span></span>
     </div>
     <div class="hud-right">
       <div id="hearts" role="img" aria-label="Health 3 of 3"></div>
@@ -51,6 +53,12 @@
     <span id="hornLbl" class="hl">HORN</span>
     <kbd>SPACE</kbd>
   </button>
+  <button id="btnOvl" class="ovl" type="button" aria-label="Overlap" hidden>
+    <i id="ovlFill"></i>
+    <span id="ovlLbl" class="hl">OVERLAP</span>
+    <span id="ovlRow" class="orow"><span id="ovlPips" class="pips" aria-hidden="true"></span><span id="ovlWhy" class="why"></span></span>
+    <kbd>O</kbd>
+  </button>
   <button id="btnRight" class="pad" type="button" aria-label="Move one lane right">
     <kbd>D</kbd><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l9 8-9 8z"/></svg>
   </button>
@@ -75,6 +83,7 @@
     </div>
     <div class="actions">
       <button id="btnStart" class="cta" type="button">TWENDE! <small>Start</small></button>
+      <button id="btnCareer" class="ghost career" type="button">Career</button>
       <button id="btnDemo" class="ghost" type="button">Watch demo</button>
       <button id="btnMute" class="ghost" type="button" aria-pressed="false">Sound: On</button>
       <button id="btnHow" class="ghost" type="button" aria-haspopup="dialog">How to play</button>
@@ -112,6 +121,7 @@
     <div class="actions">
       <button id="btnResume" class="cta" type="button">ENDELEA <small>Resume</small></button>
       <button id="btnMutePause" class="ghost" type="button" aria-pressed="false">Sound: On</button>
+      <button id="btnPauseSettings" class="ghost" type="button" aria-haspopup="dialog" hidden>Settings</button>
       <button id="btnQuit" class="ghost" type="button">Quit to menu</button>
     </div>
   </div>
@@ -122,13 +132,26 @@
     <h2 id="overH" class="h2 over">MWISHO WA SAFARI</h2>
     <p class="tag" id="overTag">Game over. The matatu needs a fundi.</p>
     <p id="newBest" class="newbest" hidden>REKODI MPYA! New best fare</p>
+    <p id="oArrive" class="arrive" role="status" hidden></p>
     <dl class="stats">
       <div class="big"><dt>Fare</dt><dd id="oScore">KSh 0</dd></div>
-      <div><dt>Best</dt><dd id="oBest">KSh 0</dd></div>
+      <div class="crow" hidden><dt>Trip bonus</dt><dd id="oBonus">KSh 0</dd></div>
+      <div class="crow" hidden><dt>Banked</dt><dd id="oBanked">KSh 0</dd></div>
+      <div class="crow" hidden><dt>Wallet</dt><dd id="oWallet">KSh 0</dd></div>
+      <div class="crow rsp" hidden><dt>Respect</dt><dd id="oResp">+0</dd></div>
+      <div><dt id="oBestLbl">Best</dt><dd id="oBest">KSh 0</dd></div>
       <div><dt>Distance</dt><dd id="oDist">0 km</dd></div>
       <div><dt>Passengers</dt><dd id="oPax">0</dd></div>
       <div><dt>Best combo</dt><dd id="oCombo">x0</dd></div>
     </dl>
+    <p id="oRespBrk" class="respbrk" hidden></p>
+    <p id="oRespCap" class="respcap" hidden></p>
+    <p id="oRespDent" class="respdent" hidden></p>
+    <div id="oRespBar" class="respbar" hidden>
+      <span class="rpt"><span id="oRespBarLbl" class="rbl">Manamba 50</span><span id="oRespBarTxt" class="rbt">18 to go</span></span>
+      <span class="rpb"><i id="oRespBarFill" class="rbf"></i></span>
+    </div>
+    <p id="oRespRank" class="resprank" hidden></p>
     <div class="actions">
       <button id="btnAgain" class="cta" type="button">TWENDE TENA <small>Play again</small></button>
       <button id="btnMenu" class="ghost" type="button">Menu</button>
@@ -136,14 +159,145 @@
   </div>
 </section>
 
+<section id="depot" class="screen" hidden aria-labelledby="depotH">
+  <div class="panel depot">
+    <div class="dtop">
+      <div class="dhead">
+        <h2 id="depotH" class="h2 dh">DEPOT</h2>
+        <p class="wallet"><span class="wl">Wallet</span> <b id="dWallet">KSh 0</b></p>
+      </div>
+      <div id="tablist" class="tabs" role="tablist" aria-label="Depot">
+        <button id="tabTrip" class="tab" type="button" role="tab" aria-selected="true" aria-controls="paneTrip">Trip</button>
+        <button id="tabMap" class="tab" type="button" role="tab" aria-selected="false" aria-controls="paneMap" tabindex="-1">Map</button>
+        <button id="tabBase" class="tab" type="button" role="tab" aria-selected="false" aria-controls="paneBase" tabindex="-1">Base</button>
+        <button id="tabPermits" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panePermits" tabindex="-1">Permits</button>
+        <button id="tabCrew" class="tab" type="button" role="tab" aria-selected="false" aria-controls="paneCrew" tabindex="-1">Crew</button>
+      </div>
+    </div>
+    <div id="dNotices" class="notices" role="status" hidden></div>
+    <div id="paneTrip" class="pane" role="tabpanel" aria-labelledby="tabTrip">
+      <div class="route">
+        <div class="rtop">
+          <p id="rcHub" class="rhub">Hub 1: Maragua area</p>
+          <select id="rcSelect" class="rsel" aria-label="Route for the next trip" hidden></select>
+        </div>
+        <h3 id="rcName" class="rname">Brown Village loop</h3>
+        <p id="rcLine" class="rline"><span id="rcLineT">Murram all the way. 3 stops. No kanjo.</span> <span id="rcCond" class="rcond day">Departs 12:00. Day.</span> <span id="rcFirstRain" class="firstrain" role="note" hidden></span> <span id="rcNight" class="rnight" hidden><svg class="lk" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke-width="2"/><rect x="3" y="7" width="10" height="7.5" rx="1.6"/></svg><span class="nlt">Night trips locked: buy headlights in Base</span></span></p>
+        <dl class="rfacts">
+          <div><dt>Vehicle</dt><dd id="rcVehicle">Tuk tuk</dd></div>
+          <div><dt>Trip bonus</dt><dd id="rcBonus">KSh 0</dd></div>
+          <div><dt>Route best</dt><dd id="rcBest">KSh 0</dd></div>
+        </dl>
+        <div id="rcRisk" class="risk" hidden>
+          <p id="rcPapers" class="papers ok">Papers in order</p>
+          <button id="btnOverload" class="tog" type="button" aria-pressed="false">Overload</button>
+          <button id="btnRoadside" class="tog" type="button" aria-pressed="false">Roadside<span class="lng">&nbsp;pickups</span></button>
+          <p id="rcStops" class="papers ok stops" hidden>Roadside stops legal</p>
+          <p id="rcRiskLine" class="riskline" hidden></p>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="btnDrive" class="cta" type="button">TWENDE! <small>Drive</small></button>
+        <p id="rcNoDrive" class="nodrive" hidden></p>
+        <button id="btnReload" class="cta" type="button" hidden>Reload</button>
+        <button id="btnDepotMenu" class="ghost" type="button">Menu</button>
+      </div>
+    </div>
+    <div id="paneMap" class="pane map" role="tabpanel" aria-labelledby="tabMap" hidden>
+      <ol id="mapHubs" class="hubs" aria-label="Hubs and routes"></ol>
+      <div id="mapDetail" class="mdet" aria-live="polite"></div>
+    </div>
+    <div id="paneBase" class="pane" role="tabpanel" aria-labelledby="tabBase" hidden>
+      <div id="baseVehicles" class="base">
+        <ul id="strip" class="strip" aria-label="Vehicles"></ul>
+        <div class="pv">
+          <canvas id="pvCanvas" class="pvc" role="img" aria-label="Preview of the selected vehicle"></canvas>
+          <div class="pvi">
+            <p id="pvName" class="pvn">Tuk tuk</p>
+            <dl id="pvStats" class="pvs"></dl>
+          </div>
+        </div>
+        <div id="pvAction" class="pva"></div>
+      </div>
+      <div id="baseParts" class="bparts" hidden>
+        <div class="pphead">
+          <p id="ppName" class="pvn"></p>
+          <figure id="kitPrev" class="kprev">
+            <canvas id="kpCanvas" class="kpc" role="img" aria-label="Cabin view of this vehicle"></canvas>
+            <figcaption id="kpCap" class="kpcap">Cabin view</figcaption>
+          </figure>
+          <button id="btnPartsBack" type="button" class="ghost back">Vehicles</button>
+        </div>
+        <p id="ppHold" class="state hold" hidden>Impounded: inspect only. Nothing can be bought, fitted or equipped until it is released.</p>
+        <div class="pscroll">
+          <dl id="ppStats" class="pvs ppstats" aria-label="Stat panel"></dl>
+          <ol id="partList" class="hubs" aria-label="Base parts and kits for this vehicle"></ol>
+        </div>
+        <div id="partDetail" class="mdet" aria-live="polite"></div>
+      </div>
+    </div>
+    <div id="panePermits" class="pane map permits" role="tabpanel" aria-labelledby="tabPermits" hidden>
+      <ol id="permitList" class="hubs" aria-label="Stage permits, class endorsements and receipts"></ol>
+      <div id="permitDetail" class="mdet" aria-live="polite"></div>
+    </div>
+    <div id="paneCrew" class="pane map crew" role="tabpanel" aria-labelledby="tabCrew" hidden>
+      <ol id="crewList" class="hubs" aria-label="Mtaa respect, ranks and crew skills"></ol>
+      <div id="crewDetail" class="mdet" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section id="settings" class="screen" hidden role="dialog" aria-modal="true" aria-labelledby="setH">
+  <div class="panel small setp">
+    <h2 id="setH" class="h2">SETTINGS</h2>
+    <p class="tag">Loud and flashing are never needed to progress.</p>
+    <ul id="setList" class="setlist"></ul>
+    <p id="setNote" class="setnote" role="status" hidden></p>
+    <div class="actions">
+      <button id="btnSetClose" class="ghost" type="button">Done</button>
+    </div>
+  </div>
+</section>
+
+<section id="receipt" class="screen" hidden aria-labelledby="rcptH">
+  <div class="panel small receipt">
+    <h2 id="rcptH" class="h2 rh">KANJO RECEIPT</h2>
+    <p id="rcptTag" class="tag">Clamped at a county kanjo checkpoint. The trip ends here.</p>
+    <ul id="rcptList" class="rlist" aria-label="Offences and fines"></ul>
+    <dl id="rcptSum" class="stats rsum"></dl>
+    <p id="rcptHold" class="hold" hidden></p>
+    <p id="rcptResp" class="rrsp" hidden></p>
+    <p id="rcptRespBrk" class="respbrk" hidden></p>
+    <p id="rcptRespCap" class="respcap" hidden></p>
+    <p id="rcptRespDent" class="respdent" hidden></p>
+    <div id="rcptRespBar" class="respbar" hidden>
+      <span class="rpt"><span id="rcptRespBarLbl" class="rbl">Manamba 50</span><span id="rcptRespBarTxt" class="rbt">18 to go</span></span>
+      <span class="rpb"><i id="rcptRespBarFill" class="rbf"></i></span>
+    </div>
+    <p id="rcptRespRank" class="resprank" hidden></p>
+    <p id="rcptNote" class="rnote"></p>
+    <div class="actions">
+      <button id="btnRcptPermits" class="cta" type="button">PERMITS <small>Go legal</small></button>
+      <button id="btnRcptDepot" class="ghost" type="button">Depot</button>
+    </div>
+  </div>
+</section>
+
 <div id="live" class="sr" aria-live="polite"></div>
 <noscript><p style="color:#fff;padding:24px;font-family:sans-serif">Matatu Rush needs JavaScript. Enable it and reload this page.</p></noscript>
 
-<script src="js/core.js"></script>
-<script src="js/game.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/art.js"></script>
-<script src="js/render.js"></script>
-<script src="js/main.js"></script>
+<!-- revision 8.4 R3: ?v=1.9.0 on every script tag so a stale cached file is never mixed with a new one
+     (a new progress.js reading an old data.js would throw at load because defaults() needs D.PLAY; the
+     query makes the browser fetch the matching pair). File URLs (file://) ignore the query, so tests
+     and offline reads are untouched. -->
+<script src="js/core.js?v=1.9.0"></script>
+<script src="js/testmode.js?v=1.9.0"></script>
+<script src="js/game.js?v=1.9.0"></script>
+<script src="js/data.js?v=1.9.0"></script>
+<script src="js/progress.js?v=1.9.0"></script>
+<script src="js/audio.js?v=1.9.0"></script>
+<script src="js/art.js?v=1.9.0"></script>
+<script src="js/render.js?v=1.9.0"></script>
+<script src="js/main.js?v=1.9.0"></script>
 </body>
 </html>

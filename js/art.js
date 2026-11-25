@@ -124,6 +124,350 @@
     rr(c, x, y, w, l, 0.13 * s); c.stroke();
   };
 
+  /* ---------- Career vehicles (phase 2): the tuk tuk and the taxi (id car), top down, facing up ----------
+     Drawn at their own hitbox scale: the tuk tuk is 0.44 x 1.0 lanes, the taxi 0.52 x 1.25 (GAME-SYSTEM 3.1). */
+  /* Top view after Ian's reference panel: a narrow yellow nose with one round headlamp and wing mirrors on stalks,
+     a light blue windscreen right behind it, then a wide black canopy with four ribs running front to back,
+     framed by thin yellow side panels. Same 0.46 x 1.0 lane footprint as before, facing up. */
+  Art.drawTuk = function (c, s) {
+    var w = 0.46 * s, l = 1.0 * s, x = -w / 2, y = -l / 2, i;
+    var side = 0.045 * s, roofTop = y + 0.3 * l, roofBot = y + l - 0.05 * s;
+    /* soft shadow that follows the shape: the narrow nose, then the wide canopy */
+    c.fillStyle = 'rgba(0,0,0,0.45)';
+    c.beginPath(); c.ellipse(0.01 * s, y + 0.2 * l, 0.2 * s, 0.2 * l, 0, 0, Math.PI * 2); c.fill();
+    rr(c, x - 0.03 * s, y + 0.28 * l, w + 0.06 * s, 0.76 * l, 0.1 * s); c.fill();
+    /* wheels: the front wheel peeks out under the nose tip, the two rear wheels peek out at the back corners */
+    c.fillStyle = '#111118';
+    rr(c, -0.04 * s, y - 0.025 * s, 0.08 * s, 0.13 * s, 0.035 * s); c.fill();
+    rr(c, x - 0.035 * s, y + 0.72 * l, 0.06 * s, 0.17 * s, 0.025 * s); c.fill();
+    rr(c, x + w - 0.025 * s, y + 0.72 * l, 0.06 * s, 0.17 * s, 0.025 * s); c.fill();
+    /* wing mirrors: thin stalks out of the sides of the nose, small round heads */
+    c.strokeStyle = '#9ea4b4'; c.lineWidth = Math.max(1.5, 0.018 * s); c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(-0.14 * s, y + 0.2 * l); c.lineTo(-0.28 * s, y + 0.14 * l);
+    c.moveTo(0.14 * s, y + 0.2 * l); c.lineTo(0.28 * s, y + 0.14 * l);
+    c.stroke();
+    c.fillStyle = '#1b1b22';
+    circ(c, -0.29 * s, y + 0.135 * l, 0.036 * s); c.fill();
+    circ(c, 0.29 * s, y + 0.135 * l, 0.036 * s); c.fill();
+    c.strokeStyle = '#9ea4b4'; c.lineWidth = Math.max(1, 0.01 * s);
+    circ(c, -0.29 * s, y + 0.135 * l, 0.036 * s); c.stroke();
+    circ(c, 0.29 * s, y + 0.135 * l, 0.036 * s); c.stroke();
+    c.fillStyle = 'rgba(190,230,255,0.55)';
+    circ(c, -0.295 * s, y + 0.13 * l, 0.014 * s); c.fill();
+    circ(c, 0.285 * s, y + 0.13 * l, 0.014 * s); c.fill();
+    /* yellow body: a narrow rounded nose, then a short flare out to the full width of the canopy */
+    var g = c.createLinearGradient(x, 0, x + w, 0);
+    g.addColorStop(0, '#d99a00'); g.addColorStop(0.5, '#ffcc1a'); g.addColorStop(1, '#d99a00');
+    c.beginPath();
+    c.moveTo(-0.07 * s, y + 0.03 * s);
+    c.quadraticCurveTo(0, y - 0.005 * s, 0.07 * s, y + 0.03 * s);
+    c.quadraticCurveTo(0.175 * s, y + 0.08 * l, 0.175 * s, y + 0.22 * l);
+    c.quadraticCurveTo(0.175 * s, y + 0.28 * l, x + w, y + 0.31 * l);
+    c.lineTo(x + w, y + l - 0.05 * s);
+    c.quadraticCurveTo(x + w, y + l, x + w - 0.05 * s, y + l);
+    c.lineTo(x + 0.05 * s, y + l);
+    c.quadraticCurveTo(x, y + l, x, y + l - 0.05 * s);
+    c.lineTo(x, y + 0.31 * l);
+    c.quadraticCurveTo(-0.175 * s, y + 0.28 * l, -0.175 * s, y + 0.22 * l);
+    c.quadraticCurveTo(-0.175 * s, y + 0.08 * l, -0.07 * s, y + 0.03 * s);
+    c.closePath();
+    c.fillStyle = g; c.fill();
+    c.strokeStyle = 'rgba(40,20,0,0.6)'; c.lineWidth = Math.max(1, 0.012 * s); c.stroke();
+    /* round headlamp in the centre of the nose */
+    c.fillStyle = '#2a2a33'; circ(c, 0, y + 0.065 * s, 0.042 * s); c.fill();
+    c.fillStyle = '#fff8cf'; circ(c, 0, y + 0.065 * s, 0.03 * s); c.fill();
+    /* light blue windscreen right behind the nose, curved at the front, flat where the canopy starts */
+    c.beginPath();
+    c.moveTo(-0.15 * s, roofTop);
+    c.lineTo(-0.14 * s, y + 0.22 * l);
+    c.quadraticCurveTo(-0.13 * s, y + 0.14 * l, 0, y + 0.13 * l);
+    c.quadraticCurveTo(0.13 * s, y + 0.14 * l, 0.14 * s, y + 0.22 * l);
+    c.lineTo(0.15 * s, roofTop);
+    c.closePath();
+    c.fillStyle = '#7cc8ec'; c.fill();
+    c.strokeStyle = 'rgba(20,50,80,0.55)'; c.lineWidth = Math.max(1, 0.01 * s); c.stroke();
+    c.fillStyle = 'rgba(235,250,255,0.6)';
+    poly(c, [[-0.09 * s, y + 0.16 * l], [-0.03 * s, y + 0.15 * l], [-0.07 * s, y + 0.27 * l], [-0.12 * s, y + 0.27 * l]]); c.fill();
+    /* wide black canopy between the yellow side panels, four ribs running front to back */
+    c.fillStyle = '#1d1d24';
+    rr(c, x + side, roofTop, w - 2 * side, roofBot - roofTop, 0.035 * s); c.fill();
+    c.fillStyle = 'rgba(0,0,0,0.35)';
+    c.fillRect(x + side, roofTop, w - 2 * side, 0.02 * s);
+    var ribW = 0.034 * s, gap = (w - 2 * side - 4 * ribW) / 5;
+    c.fillStyle = '#4a4a55';
+    for (i = 0; i < 4; i++) {
+      rr(c, x + side + gap + i * (ribW + gap), roofTop + 0.045 * s, ribW, roofBot - roofTop - 0.08 * s, ribW / 2); c.fill();
+    }
+    /* rear: tail lamps on the yellow tail */
+    c.fillStyle = '#ff2a2a';
+    rr(c, x + 0.025 * s, y + l - 0.04 * s, 0.08 * s, 0.03 * s, 0.012 * s); c.fill();
+    rr(c, x + w - 0.105 * s, y + l - 0.04 * s, 0.08 * s, 0.03 * s, 0.012 * s); c.fill();
+  };
+
+  Art.drawCar = function (c, s) {
+    var w = 0.52 * s, l = 1.25 * s, x = -w / 2, y = -l / 2;
+    c.fillStyle = 'rgba(0,0,0,0.5)';
+    rr(c, x - 0.03 * s, y + 0.03 * s, w + 0.06 * s, l + 0.04 * s, 0.14 * s); c.fill();
+    /* tyres peeking out */
+    c.fillStyle = '#111118';
+    var ty = [0.17, 0.74];
+    for (var i = 0; i < 2; i++) {
+      rr(c, x - 0.035 * s, y + ty[i] * l, 0.07 * s, 0.17 * s, 0.025 * s); c.fill();
+      rr(c, x + w - 0.035 * s, y + ty[i] * l, 0.07 * s, 0.17 * s, 0.025 * s); c.fill();
+    }
+    /* mirrors */
+    c.fillStyle = '#d8dbe6';
+    c.fillRect(x - 0.05 * s, y + 0.33 * l, 0.06 * s, 0.04 * s); c.fillRect(x + w - 0.01 * s, y + 0.33 * l, 0.06 * s, 0.04 * s);
+    /* white body, a station wagon */
+    var g = c.createLinearGradient(x, 0, x + w, 0);
+    g.addColorStop(0, '#c9ccd8'); g.addColorStop(0.5, '#f4f5fa'); g.addColorStop(1, '#c9ccd8');
+    rr(c, x, y, w, l, 0.12 * s); c.fillStyle = g; c.fill();
+    c.strokeStyle = 'rgba(30,30,50,0.55)'; c.lineWidth = Math.max(1, 0.012 * s); c.stroke();
+    /* yellow PSV band down both flanks */
+    c.fillStyle = '#ffd21f';
+    c.fillRect(x, y + 0.12 * l, 0.04 * s, 0.8 * l); c.fillRect(x + w - 0.04 * s, y + 0.12 * l, 0.04 * s, 0.8 * l);
+    /* bonnet line */
+    c.fillStyle = 'rgba(0,0,0,0.12)';
+    c.fillRect(-0.005 * s, y + 0.04 * s, 0.01 * s, 0.2 * l);
+    /* windscreen, long roof, rear window */
+    c.fillStyle = '#0b1830';
+    poly(c, [[x + 0.06 * s, y + 0.27 * l], [x + w - 0.06 * s, y + 0.27 * l], [x + w - 0.08 * s, y + 0.38 * l], [x + 0.08 * s, y + 0.38 * l]]); c.fill();
+    c.fillStyle = 'rgba(150,220,255,0.45)';
+    poly(c, [[x + 0.09 * s, y + 0.28 * l], [x + 0.2 * s, y + 0.28 * l], [x + 0.16 * s, y + 0.37 * l], [x + 0.1 * s, y + 0.37 * l]]); c.fill();
+    c.fillStyle = '#e2e4ee';
+    rr(c, x + 0.07 * s, y + 0.39 * l, w - 0.14 * s, 0.48 * l, 0.04 * s); c.fill();
+    /* roof rails and a luggage strap */
+    c.fillStyle = '#5a5e74';
+    c.fillRect(x + 0.08 * s, y + 0.42 * l, 0.025 * s, 0.42 * l); c.fillRect(x + w - 0.105 * s, y + 0.42 * l, 0.025 * s, 0.42 * l);
+    c.fillStyle = '#2a6bff';
+    c.fillRect(x + 0.08 * s, y + 0.6 * l, w - 0.16 * s, 0.03 * l);
+    c.fillStyle = '#0b1830';
+    rr(c, x + 0.08 * s, y + l - 0.11 * l, w - 0.16 * s, 0.07 * l, 0.02 * s); c.fill();
+    /* lamps */
+    c.fillStyle = '#fff8cf';
+    rr(c, x + 0.04 * s, y + 0.01 * s, 0.12 * s, 0.05 * s, 0.02 * s); c.fill();
+    rr(c, x + w - 0.16 * s, y + 0.01 * s, 0.12 * s, 0.05 * s, 0.02 * s); c.fill();
+    c.fillStyle = '#ff2a2a';
+    rr(c, x + 0.04 * s, y + l - 0.055 * s, 0.11 * s, 0.04 * s, 0.015 * s); c.fill();
+    rr(c, x + w - 0.15 * s, y + l - 0.055 * s, 0.11 * s, 0.04 * s, 0.015 * s); c.fill();
+  };
+
+
+  /* ---------- 7-seater MPV (Career): 0.56 x 1.4 lanes, teal with an orange accent, between the car and the van ---------- */
+  Art.drawMpv = function (c, s) {
+    var w = 0.56 * s, l = 1.4 * s, x = -w / 2, y = -l / 2, i;
+    c.fillStyle = 'rgba(0,0,0,0.5)';
+    rr(c, x - 0.03 * s, y + 0.03 * s, w + 0.06 * s, l + 0.04 * s, 0.14 * s); c.fill();
+    c.fillStyle = '#111118';
+    var ty = [0.14, 0.72];
+    for (i = 0; i < 2; i++) {
+      rr(c, x - 0.035 * s, y + ty[i] * l, 0.07 * s, 0.18 * s, 0.025 * s); c.fill();
+      rr(c, x + w - 0.035 * s, y + ty[i] * l, 0.07 * s, 0.18 * s, 0.025 * s); c.fill();
+    }
+    c.fillStyle = '#12827f';
+    c.fillRect(x - 0.05 * s, y + 0.3 * l, 0.06 * s, 0.04 * s); c.fillRect(x + w - 0.01 * s, y + 0.3 * l, 0.06 * s, 0.04 * s);
+    var g = c.createLinearGradient(x, 0, x + w, 0);
+    g.addColorStop(0, '#0d6a6c'); g.addColorStop(0.5, '#1fb3ad'); g.addColorStop(1, '#0d6a6c');
+    rr(c, x, y, w, l, 0.12 * s); c.fillStyle = g; c.fill();
+    c.strokeStyle = 'rgba(0,30,40,0.6)'; c.lineWidth = Math.max(1, 0.012 * s); c.stroke();
+    /* orange flank accent and a sliding door seam */
+    c.fillStyle = '#ff8a1f';
+    c.fillRect(x, y + 0.16 * l, 0.04 * s, 0.76 * l); c.fillRect(x + w - 0.04 * s, y + 0.16 * l, 0.04 * s, 0.76 * l);
+    c.fillStyle = 'rgba(0,0,0,0.14)';
+    c.fillRect(-0.005 * s, y + 0.03 * s, 0.01 * s, 0.17 * l);
+    /* windscreen */
+    c.fillStyle = '#0b1830';
+    poly(c, [[x + 0.06 * s, y + 0.22 * l], [x + w - 0.06 * s, y + 0.22 * l], [x + w - 0.08 * s, y + 0.34 * l], [x + 0.08 * s, y + 0.34 * l]]); c.fill();
+    c.fillStyle = 'rgba(150,220,255,0.45)';
+    poly(c, [[x + 0.09 * s, y + 0.23 * l], [x + 0.2 * s, y + 0.23 * l], [x + 0.16 * s, y + 0.33 * l], [x + 0.1 * s, y + 0.33 * l]]); c.fill();
+    /* long pale roof, three seat rows of side glass, rails and a roof rack */
+    c.fillStyle = '#dff4f1';
+    rr(c, x + 0.06 * s, y + 0.35 * l, w - 0.12 * s, 0.53 * l, 0.04 * s); c.fill();
+    c.fillStyle = 'rgba(11,24,48,0.55)';
+    for (i = 0; i < 3; i++) {
+      c.fillRect(x + 0.06 * s, y + (0.4 + i * 0.16) * l, 0.03 * s, 0.1 * l);
+      c.fillRect(x + w - 0.09 * s, y + (0.4 + i * 0.16) * l, 0.03 * s, 0.1 * l);
+    }
+    c.fillStyle = '#4f6f72';
+    c.fillRect(x + 0.1 * s, y + 0.38 * l, 0.022 * s, 0.47 * l); c.fillRect(x + w - 0.122 * s, y + 0.38 * l, 0.022 * s, 0.47 * l);
+    c.fillStyle = '#2a3b3d';
+    for (i = 0; i < 3; i++) c.fillRect(x + 0.1 * s, y + (0.46 + i * 0.14) * l, w - 0.2 * s, 0.022 * s);
+    c.fillStyle = '#0b1830';
+    rr(c, x + 0.09 * s, y + l - 0.1 * l, w - 0.18 * s, 0.065 * l, 0.02 * s); c.fill();
+    c.fillStyle = '#fff8cf';
+    rr(c, x + 0.04 * s, y + 0.01 * s, 0.12 * s, 0.05 * s, 0.02 * s); c.fill();
+    rr(c, x + w - 0.16 * s, y + 0.01 * s, 0.12 * s, 0.05 * s, 0.02 * s); c.fill();
+    c.fillStyle = '#ff2a2a';
+    rr(c, x + 0.04 * s, y + l - 0.055 * s, 0.11 * s, 0.04 * s, 0.015 * s); c.fill();
+    rr(c, x + w - 0.15 * s, y + l - 0.055 * s, 0.11 * s, 0.04 * s, 0.015 * s); c.fill();
+  };
+
+  /* Which vehicle the road draws for the player. Classic Rush is always the matatu ('van'); Career sets 'tuk' or 'car'
+     before a trip. js/render.js reads sprites.matatu, which resolves to the current player vehicle. */
+  Art.PLAYER_SPRITES = { van: 1, tuk: 1, car: 1, mpv: 1 };
+  Art.player = 'van';
+  Art.setPlayer = function (id) { Art.player = Art.PLAYER_SPRITES[id] ? id : 'van'; };
+  /* a large preview for the Depot (Base): same drawing as the road, centred in the canvas, nothing else drawn */
+  Art.preview = function (canvas, id) {
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var cw = canvas.clientWidth || 160, ch = canvas.clientHeight || 160;
+    canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
+    var c = canvas.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, cw, ch);
+    var len = id === 'car' ? 1.25 : (id === 'tuk' ? 1.0 : (id === 'mpv' ? 1.4 : 1.5));
+    var s = Math.min(ch * 0.82 / len, cw * 0.8 / 0.62);
+    c.save();
+    c.translate(cw / 2, ch / 2);
+    Art.drawGlow(c, id === 'car' ? '#21e6ff' : (id === 'mpv' ? '#1fe0c8' : '#ffe14a'), 0, 0, s * 1.3, s * 1.8, 0.35);
+    if (id === 'car') Art.drawCar(c, s); else if (id === 'tuk') Art.drawTuk(c, s); else if (id === 'mpv') Art.drawMpv(c, s); else Art.drawMatatu(c, s);
+    c.restore();
+  };
+
+  /* ---------- Phase 7 (revision 8): the cabin view, for the kit preview in Base ----------
+     A cutaway seen from above with the nose to the right: body shell, floor, seats, and the kits that live in the cabin
+     (interior trim on the seats and door cards, the sound install in the doors or the boot, charging ports in the aisle).
+     Art.cabinLayout is pure geometry in lane units (x from the rear, 0, to the nose, L; y across the width), so a test can
+     prove the rule of REV8-RESPECT section 3: no kit art is ever drawn on a windscreen, a window, a lamp or an indicator.
+     Every kit rectangle lies inside the floor, and the floor touches no glass and no lamp. Four built classes only. */
+  var CABIN = {
+    tuk: { L: 1.0, W: 0.46, rows: [1, 2], body: ['#ffd21f', '#c99a00'], glow: '#ffe14a', nose: 0.2 },
+    car: { L: 1.25, W: 0.52, rows: [2, 3], body: ['#f4f4f8', '#9aa0c0'], glow: '#21e6ff', nose: 0.13 },
+    mpv: { L: 1.4, W: 0.56, rows: [2, 3, 2], body: ['#1fe0c8', '#0c7f86'], glow: '#1fe0c8', nose: 0.13 },
+    van: { L: 1.5, W: 0.62, rows: [3, 3, 3, 3, 3], body: ['#ff2d95', '#4b2cff'], glow: '#ffe14a', nose: 0.12 }
+  };
+  Art.CABIN_KITS = ['sndS', 'sndM', 'trim1', 'trim2', 'ext1'];
+  Art.cabinLayout = function (vid) {
+    var k = CABIN[vid]; if (!k) return null;
+    var L = k.L, W = k.W, t = 0.045, i, j;
+    var floor = { x: 0.085 * L, y: t, w: 0.7 * L, h: W - 2 * t };
+    var glass = [
+      { x: 0.8 * L, y: t, w: 0.07 * L, h: W - 2 * t },                      /* windscreen */
+      { x: 0.03 * L, y: 0.12 * W, w: 0.035 * L, h: 0.76 * W },              /* rear window */
+      { x: 0.14 * L, y: 0, w: 0.6 * L, h: t * 0.8 },                        /* side windows */
+      { x: 0.14 * L, y: W - t * 0.8, w: 0.6 * L, h: t * 0.8 }
+    ];
+    var lamps = [
+      { x: 0.965 * L, y: 0.06 * W, w: 0.035 * L, h: 0.2 * W, c: 'head' }, { x: 0.965 * L, y: 0.74 * W, w: 0.035 * L, h: 0.2 * W, c: 'head' },
+      { x: 0, y: 0.06 * W, w: 0.03 * L, h: 0.18 * W, c: 'tail' }, { x: 0, y: 0.76 * W, w: 0.03 * L, h: 0.18 * W, c: 'tail' },
+      { x: 0.9 * L, y: 0, w: 0.03 * L, h: t * 0.8, c: 'ind' }, { x: 0.9 * L, y: W - t * 0.8, w: 0.03 * L, h: t * 0.8, c: 'ind' },
+      { x: 0.04 * L, y: 0, w: 0.03 * L, h: t * 0.8, c: 'ind' }, { x: 0.04 * L, y: W - t * 0.8, w: 0.03 * L, h: t * 0.8, c: 'ind' }
+    ];
+    var boot = 0.11 * L, leg = 0.05 * L, x0 = floor.x + boot, usable = floor.w - boot - leg, n = k.rows.length;
+    var pitch = usable / n, depth = pitch * 0.62, gap = 0.035 * W, seats = [], ports = [];
+    for (i = 0; i < n; i++) {
+      /* row 0 is the front row, nearest the nose */
+      var rx = x0 + usable - (i + 1) * pitch + (pitch - depth), cnt = k.rows[i], sh = (floor.h - gap * (cnt + 1)) / cnt;
+      if (cnt === 1) sh = floor.h * 0.44;
+      for (j = 0; j < cnt; j++) seats.push({ x: rx, y: cnt === 1 ? floor.y + (floor.h - sh) / 2 : floor.y + gap + j * (sh + gap), w: depth, h: sh, row: i });
+      /* a charging port in the aisle gap behind each row but the last, on the centre line */
+      if (i < n - 1) ports.push({ x: rx - (pitch - depth) / 2 - 0.012 * L, y: floor.y + floor.h / 2 - 0.02 * W, w: 0.024 * L, h: 0.04 * W });
+    }
+    var fx = x0 + usable;                       /* the front edge of the front row: legroom from here to the dash */
+    /* one more in the front legroom: on the centre line, or to one side where a single front seat has the wheel there */
+    ports.push({ x: fx + leg / 2 - 0.012 * L, y: floor.y + floor.h * (k.rows[0] === 1 ? 0.2 : 0.5) - 0.02 * W, w: 0.024 * L, h: 0.04 * W });
+    var sp = 0.032 * L;
+    var speakers = [{ x: fx + (leg - sp) / 2, y: floor.y + 0.01 * W, w: sp, h: sp }, { x: fx + (leg - sp) / 2, y: floor.y + floor.h - 0.01 * W - sp, w: sp, h: sp }];
+    var box = [{ x: floor.x + 0.012 * L, y: floor.y + 0.1 * floor.h, w: 0.085 * L, h: 0.5 * floor.h, c: 'box' },
+      { x: floor.x + 0.012 * L, y: floor.y + 0.68 * floor.h, w: 0.085 * L, h: 0.22 * floor.h, c: 'amp' }];
+    var cards = [{ x: x0, y: floor.y, w: usable, h: 0.02 * W }, { x: x0, y: floor.y + floor.h - 0.02 * W, w: usable, h: 0.02 * W }];
+    var last = seats[seats.length - 1], drv = null;
+    for (i = 0; i < seats.length; i++) if (seats[i].row === 0) drv = seats[i];   /* right-hand drive: the last seat of the front row */
+    return { id: vid, L: L, W: W, wall: t, body: { x: 0, y: 0, w: L, h: W }, floor: floor, glass: glass, lamps: lamps, seats: seats,
+      wheel: { x: drv.x + drv.w + 0.012 * L, y: drv.y + drv.h / 2, r: 0.018 * L },
+      kits: { sndS: speakers, sndM: box, trim1: seats.map(function (q) { return { x: q.x, y: q.y, w: q.w, h: q.h }; }),
+        trim2: seats.map(function (q) { return { x: q.x, y: q.y, w: q.w, h: q.h }; }).concat(cards), ext1: ports }, rearSeat: last };
+  };
+  /* Draws the cabin view. show = { deck: kit id or '', trim: kit id or '', extras: 0 or 1 } is what the vehicle carries
+     (or would carry with the picked kit); hi = the kit being previewed, drawn with a bright outline. Returns what it drew,
+     for the read-only test API. No text is drawn. Nothing here is stored or sent to the simulation. */
+  Art.cabin = function (canvas, vid, show, hi) {
+    var k = CABIN[vid], lay = Art.cabinLayout(vid);
+    if (!k || !canvas) return null;
+    show = show || {};
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var cw = canvas.clientWidth || 160, ch = canvas.clientHeight || 100;
+    canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
+    var c = canvas.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, cw, ch);
+    var u = Math.min(cw * 0.92 / lay.L, ch * 0.84 / lay.W), L = lay.L, W = lay.W, i, q;
+    c.save();
+    c.translate(cw / 2, ch / 2);
+    Art.drawGlow(c, k.glow, 0, 0, L * u * 1.25, W * u * 1.9, 0.3);
+    c.scale(u, u); c.translate(-L / 2, -W / 2);
+    var px = 1 / u;
+    /* on the smallest preview a one pixel inset can be more than a speaker's radius: never ask for a negative radius */
+    function ring(x, y, r) { circ(c, x, y, Math.max(px * 0.25, r)); }
+    /* shell */
+    c.fillStyle = 'rgba(0,0,0,0.5)'; rr(c, -0.01, 0.015, L + 0.02, W + 0.01, 0.1); c.fill();
+    var g = c.createLinearGradient(0, 0, L, 0); g.addColorStop(0, k.body[1]); g.addColorStop(1, k.body[0]);
+    c.fillStyle = g; rr(c, 0, 0, L, W, Math.min(k.nose, W / 2)); c.fill();
+    /* floor, then the glass and lamps of the shell: kit art never goes on these */
+    c.fillStyle = '#14142c'; rr(c, lay.floor.x, lay.floor.y, lay.floor.w, lay.floor.h, 0.03); c.fill();
+    c.fillStyle = 'rgba(140,225,255,0.8)';
+    for (i = 0; i < lay.glass.length; i++) { q = lay.glass[i]; rr(c, q.x, q.y, q.w, q.h, 0.012); c.fill(); }
+    for (i = 0; i < lay.lamps.length; i++) {
+      q = lay.lamps[i]; c.fillStyle = q.c === 'head' ? '#fff8cf' : (q.c === 'tail' ? '#ff2a2a' : '#ff8a1f');
+      rr(c, q.x, q.y, q.w, q.h, 0.01); c.fill();
+    }
+    function outline(list, r) {
+      c.strokeStyle = '#21e6ff'; c.lineWidth = Math.max(1.5 * px, 0.012);
+      for (var m = 0; m < list.length; m++) { rr(c, list[m].x - px, list[m].y - px, list[m].w + 2 * px, list[m].h + 2 * px, r); c.stroke(); }
+    }
+    /* seats: stock grey, Seat covers (warm stripes) or Custom upholstery (quilted violet, with door cards) */
+    var trim = show.trim === 'trim1' || show.trim === 'trim2' ? show.trim : '';
+    for (i = 0; i < lay.seats.length; i++) {
+      q = lay.seats[i];
+      c.fillStyle = trim === 'trim1' ? '#ff8a1f' : (trim === 'trim2' ? '#a06bff' : '#4a4a6e');
+      rr(c, q.x, q.y, q.w, q.h, 0.018); c.fill();
+      c.save(); rr(c, q.x, q.y, q.w, q.h, 0.018); c.clip();
+      if (trim === 'trim1') { c.fillStyle = '#ffe14a'; c.fillRect(q.x, q.y + q.h * 0.42, q.w, q.h * 0.16); }
+      if (trim === 'trim2') {
+        c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = Math.max(px, 0.006);
+        for (var d = -q.h; d < q.w + q.h; d += Math.max(0.03, 4 * px)) {
+          c.beginPath(); c.moveTo(q.x + d, q.y); c.lineTo(q.x + d + q.h, q.y + q.h); c.stroke();
+          c.beginPath(); c.moveTo(q.x + d + q.h, q.y); c.lineTo(q.x + d, q.y + q.h); c.stroke();
+        }
+      }
+      /* backrest, on the rear side of the seat */
+      c.fillStyle = 'rgba(0,0,0,0.38)'; c.fillRect(q.x, q.y, q.w * 0.26, q.h);
+      c.restore();
+    }
+    if (trim === 'trim2') { c.fillStyle = '#c9a6ff'; for (i = lay.seats.length; i < lay.kits.trim2.length; i++) { q = lay.kits.trim2[i]; c.fillRect(q.x, q.y, q.w, q.h); } }
+    /* steering wheel */
+    c.strokeStyle = '#dfe2ff'; c.lineWidth = Math.max(1.2 * px, 0.008); ring(lay.wheel.x, lay.wheel.y, lay.wheel.r); c.stroke();
+    /* sound install: door speakers, or the boot box and amp */
+    if (show.deck === 'sndS') {
+      for (i = 0; i < lay.kits.sndS.length; i++) {
+        q = lay.kits.sndS[i]; c.fillStyle = '#0a0a14'; ring(q.x + q.w / 2, q.y + q.h / 2, q.w / 2); c.fill();
+        c.strokeStyle = '#b6ff3c'; c.lineWidth = Math.max(px, 0.007); ring(q.x + q.w / 2, q.y + q.h / 2, q.w / 2 - px); c.stroke();
+        c.fillStyle = '#b6ff3c'; ring(q.x + q.w / 2, q.y + q.h / 2, q.w * 0.16); c.fill();
+      }
+    }
+    if (show.deck === 'sndM') {
+      q = lay.kits.sndM[0]; c.fillStyle = '#0a0a14'; rr(c, q.x, q.y, q.w, q.h, 0.012); c.fill();
+      c.strokeStyle = '#b6ff3c'; c.lineWidth = Math.max(px, 0.007); rr(c, q.x, q.y, q.w, q.h, 0.012); c.stroke();
+      var cr = Math.min(q.w, q.h / 2) * 0.36;
+      ring(q.x + q.w / 2, q.y + q.h * 0.28, cr); c.stroke(); ring(q.x + q.w / 2, q.y + q.h * 0.72, cr); c.stroke();
+      q = lay.kits.sndM[1]; c.fillStyle = '#ffe14a'; rr(c, q.x, q.y, q.w, q.h, 0.01); c.fill();
+      c.fillStyle = '#0a0a14'; c.fillRect(q.x + q.w * 0.2, q.y + q.h * 0.3, q.w * 0.6, q.h * 0.14); c.fillRect(q.x + q.w * 0.2, q.y + q.h * 0.58, q.w * 0.6, q.h * 0.14);
+    }
+    /* charging ports: a small socket with a lime power dot */
+    if (show.extras) {
+      for (i = 0; i < lay.kits.ext1.length; i++) {
+        q = lay.kits.ext1[i]; c.fillStyle = '#e8ecff'; rr(c, q.x, q.y, q.w, q.h, 0.006); c.fill();
+        c.fillStyle = '#12b23a'; ring(q.x + q.w / 2, q.y + q.h / 2, Math.min(q.w, q.h) * 0.24); c.fill();
+      }
+    }
+    if (hi && lay.kits[hi]) outline(lay.kits[hi], hi === 'sndS' ? 0.02 : 0.016);
+    /* shell outline */
+    c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = Math.max(px, 0.01); rr(c, 0, 0, L, W, Math.min(k.nose, W / 2)); c.stroke();
+    c.restore();
+    return { view: 'cabin', vehicle: vid, deck: show.deck || '', trim: trim, extras: show.extras ? 1 : 0, highlight: hi && lay.kits[hi] ? hi : '', w: cw, h: ch };
+  };
+
   /* ---------- boda bodas: cruiser (passenger), weaver (solo, indicators), loader (crate) ---------- */
   var BODA = {
     cruiser: { bike: '#e02929', jacket: '#eaff2e', helmet: '#f4f4f4' },
@@ -166,6 +510,80 @@
     c.fillRect(-0.02 * s, -0.19 * s, 0.04 * s, 0.2 * s);
     c.fillStyle = 'rgba(255,255,255,0.7)'; circ(c, -0.035 * s, -0.125 * s, 0.025 * s); c.fill();
     c.fillStyle = '#ff2a2a'; rr(c, -0.04 * s, 0.47 * s, 0.08 * s, 0.04 * s, 0.015 * s); c.fill();
+  };
+
+
+  /* ---------- Career road users: an independent cyclist (0.4 x 1.0) and a private car (0.6 x 1.5) ---------- */
+  Art.drawBodaCycle = function (c, s) {
+    c.fillStyle = 'rgba(0,0,0,0.4)';
+    c.beginPath(); c.ellipse(0.02 * s, 0.03 * s, 0.17 * s, 0.5 * s, 0, 0, Math.PI * 2); c.fill();
+    /* two thin wheels, tyre and a pale rim line */
+    var wy = [-0.33, 0.33], i;
+    for (i = 0; i < 2; i++) {
+      c.fillStyle = '#16161e'; c.beginPath(); c.ellipse(0, wy[i] * s, 0.036 * s, 0.17 * s, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#b9bfd0'; c.beginPath(); c.ellipse(0, wy[i] * s, 0.012 * s, 0.14 * s, 0, 0, Math.PI * 2); c.fill();
+    }
+    /* frame and rear carrier with a sack */
+    c.strokeStyle = '#e8b81a'; c.lineWidth = 0.034 * s; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(0, -0.33 * s); c.lineTo(0, 0.33 * s); c.stroke();
+    c.fillStyle = '#c9a56a'; rr(c, -0.1 * s, 0.2 * s, 0.2 * s, 0.22 * s, 0.05 * s); c.fill();
+    c.strokeStyle = 'rgba(90,60,20,0.6)'; c.lineWidth = 0.014 * s;
+    c.beginPath(); c.moveTo(-0.1 * s, 0.31 * s); c.lineTo(0.1 * s, 0.31 * s); c.stroke();
+    /* handlebar */
+    c.strokeStyle = '#cfd3df'; c.lineWidth = 0.03 * s;
+    c.beginPath(); c.moveTo(-0.17 * s, -0.26 * s); c.lineTo(0.17 * s, -0.26 * s); c.stroke();
+    /* legs on the pedals */
+    c.strokeStyle = '#2a3350'; c.lineWidth = 0.05 * s;
+    c.beginPath(); c.moveTo(-0.06 * s, 0.0); c.lineTo(-0.07 * s, 0.14 * s); c.moveTo(0.06 * s, 0.0); c.lineTo(0.07 * s, -0.04 * s); c.stroke();
+    /* arms, shoulders, head with a yellow cap */
+    c.strokeStyle = '#2fb36d'; c.lineWidth = 0.045 * s;
+    c.beginPath(); c.moveTo(-0.1 * s, -0.08 * s); c.lineTo(-0.16 * s, -0.25 * s); c.moveTo(0.1 * s, -0.08 * s); c.lineTo(0.16 * s, -0.25 * s); c.stroke();
+    c.fillStyle = '#2fb36d'; c.beginPath(); c.ellipse(0, -0.03 * s, 0.14 * s, 0.1 * s, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.8)'; c.fillRect(-0.1 * s, -0.01 * s, 0.2 * s, 0.018 * s);
+    c.fillStyle = '#7a4a30'; circ(c, 0, -0.12 * s, 0.07 * s); c.fill();
+    c.fillStyle = '#ffd21f'; circ(c, 0, -0.125 * s, 0.062 * s); c.fill();
+    c.fillStyle = '#e6a800'; c.fillRect(-0.06 * s, -0.17 * s, 0.12 * s, 0.025 * s);
+    /* tiny rear reflector */
+    c.fillStyle = '#ff2a2a'; rr(c, -0.03 * s, 0.47 * s, 0.06 * s, 0.03 * s, 0.012 * s); c.fill();
+  };
+
+  Art.drawBodaCar = function (c, s) {
+    var w = 0.6 * s, l = 1.5 * s, x = -w / 2, y = -l / 2, i;
+    c.fillStyle = 'rgba(0,0,0,0.5)';
+    rr(c, x - 0.03 * s, y + 0.03 * s, w + 0.06 * s, l + 0.04 * s, 0.15 * s); c.fill();
+    c.fillStyle = '#111118';
+    var ty = [0.15, 0.7];
+    for (i = 0; i < 2; i++) {
+      rr(c, x - 0.035 * s, y + ty[i] * l, 0.07 * s, 0.19 * s, 0.025 * s); c.fill();
+      rr(c, x + w - 0.035 * s, y + ty[i] * l, 0.07 * s, 0.19 * s, 0.025 * s); c.fill();
+    }
+    c.fillStyle = '#7e2230';
+    c.fillRect(x - 0.05 * s, y + 0.3 * l, 0.06 * s, 0.04 * s); c.fillRect(x + w - 0.01 * s, y + 0.3 * l, 0.06 * s, 0.04 * s);
+    var g = c.createLinearGradient(x, 0, x + w, 0);
+    g.addColorStop(0, '#6d1c29'); g.addColorStop(0.5, '#a8303f'); g.addColorStop(1, '#6d1c29');
+    rr(c, x, y, w, l, 0.14 * s); c.fillStyle = g; c.fill();
+    c.strokeStyle = 'rgba(20,0,10,0.55)'; c.lineWidth = Math.max(1, 0.012 * s); c.stroke();
+    /* bonnet and boot creases */
+    c.fillStyle = 'rgba(255,255,255,0.12)';
+    rr(c, x + 0.08 * s, y + 0.04 * s, w - 0.16 * s, 0.14 * l, 0.04 * s); c.fill();
+    c.fillStyle = 'rgba(0,0,0,0.15)';
+    rr(c, x + 0.08 * s, y + l - 0.2 * l, w - 0.16 * s, 0.14 * l, 0.04 * s); c.fill();
+    /* cabin: windscreen, dark roof glass band, rear window */
+    c.fillStyle = '#0d1a2e';
+    poly(c, [[x + 0.07 * s, y + 0.3 * l], [x + w - 0.07 * s, y + 0.3 * l], [x + w - 0.1 * s, y + 0.4 * l], [x + 0.1 * s, y + 0.4 * l]]); c.fill();
+    c.fillStyle = 'rgba(150,220,255,0.4)';
+    poly(c, [[x + 0.1 * s, y + 0.31 * l], [x + 0.21 * s, y + 0.31 * l], [x + 0.17 * s, y + 0.39 * l], [x + 0.12 * s, y + 0.39 * l]]); c.fill();
+    c.fillStyle = '#8c2634';
+    rr(c, x + 0.08 * s, y + 0.41 * l, w - 0.16 * s, 0.27 * l, 0.04 * s); c.fill();
+    c.fillStyle = '#0d1a2e';
+    poly(c, [[x + 0.1 * s, y + 0.69 * l], [x + w - 0.1 * s, y + 0.69 * l], [x + w - 0.07 * s, y + 0.77 * l], [x + 0.07 * s, y + 0.77 * l]]); c.fill();
+    /* lamps */
+    c.fillStyle = '#fff4c0';
+    rr(c, x + 0.05 * s, y + 0.012 * s, 0.14 * s, 0.05 * s, 0.02 * s); c.fill();
+    rr(c, x + w - 0.19 * s, y + 0.012 * s, 0.14 * s, 0.05 * s, 0.02 * s); c.fill();
+    c.fillStyle = '#ff2a2a';
+    rr(c, x + 0.05 * s, y + l - 0.06 * s, 0.13 * s, 0.045 * s, 0.015 * s); c.fill();
+    rr(c, x + w - 0.18 * s, y + l - 0.06 * s, 0.13 * s, 0.045 * s, 0.015 * s); c.fill();
   };
 
   /* top-down person: shoulders + head */
@@ -389,7 +807,19 @@
   Art.buildSprites = function (s) {
     var out = {}, c, x;
     c = mk(0.9 * s, 1.75 * s); x = c.getContext('2d'); x.translate(c.width / 2, c.height / 2); Art.drawMatatu(x, s);
-    out.matatu = { img: c, w: 0.9, h: 1.75 };
+    out.van = { img: c, w: 0.9, h: 1.75 };
+    c = mk(0.7 * s, 1.25 * s); x = c.getContext('2d'); x.translate(c.width / 2, c.height / 2); Art.drawTuk(x, s);
+    out.tuk = { img: c, w: 0.7, h: 1.25 };
+    c = mk(0.75 * s, 1.5 * s); x = c.getContext('2d'); x.translate(c.width / 2, c.height / 2); Art.drawCar(x, s);
+    out.car = { img: c, w: 0.75, h: 1.5 };
+    c = mk(0.8 * s, 1.7 * s); x = c.getContext('2d'); x.translate(c.width / 2, c.height / 2); Art.drawMpv(x, s);
+    out.mpv = { img: c, w: 0.8, h: 1.7 };
+    c = mk(0.6 * s, 1.2 * s); x = c.getContext('2d'); x.translate(c.width / 2, c.height / 2); Art.drawBodaCycle(x, s);
+    out.boda_cycle = { img: c, w: 0.6, h: 1.2 };
+    c = mk(0.85 * s, 1.7 * s); x = c.getContext('2d'); x.translate(c.width / 2, c.height / 2); Art.drawBodaCar(x, s);
+    out.boda_car = { img: c, w: 0.85, h: 1.7 };
+    /* the player sprite: the matatu in Classic, the Career vehicle on a Career trip (Art.setPlayer) */
+    Object.defineProperty(out, 'matatu', { enumerable: true, get: function () { return out[Art.player] || out.van; } });
     var kinds = ['cruiser', 'weaver', 'loader'];
     for (var i = 0; i < kinds.length; i++) {
       c = mk(0.7 * s, 1.2 * s); x = c.getContext('2d'); x.translate(c.width / 2, c.height / 2); Art.drawBoda(x, s, kinds[i]);

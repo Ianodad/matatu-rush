@@ -43,6 +43,7 @@ index.html          page shell, HUD, title / pause / game over screens
 css/style.css       layout and typography (@font-face for the bundled fonts, relative urls)
 fonts/              Barlow Condensed Black Italic and Rajdhani (.ttf) with their OFL licence texts
 js/core.js          namespace, seeded RNG, safe localStorage wrapper, URL params
+js/testmode.js      opt-in test mode (?testmode=1): prefixed storage keys, the TEST MODE tag, the reset
 js/game.js          deterministic 120 Hz simulation, spawner, collisions, autopilot, snapshot
 js/audio.js         WebAudio synth: dembow drums, bass, lead, all sound effects
 js/art.js           procedural art: matatu, bodas, stage, pothole, checkpoint, icons
@@ -73,6 +74,16 @@ If a font fails to load the game falls back to condensed system fonts. No visibl
 | `?autostart=1` | Skip the title. Stays silent until the first real key or tap, because browsers only allow audio after a gesture. |
 
 Difficulty is identical in every mode. Seeding only fixes the random sequence.
+
+## Test mode
+
+For play-testing without grinding Career: open `index.html?testmode=1` (works from `file://`).
+
+- A small red `TEST MODE` tag sits on the right edge of the screen. It never takes a click or a touch.
+- Every saved key goes under `matatuRush.testmode.` (for example `matatuRush.testmode.matatuRush.save`). The real Career save, its backup, the Classic best and the mute setting are never read or written.
+- The test save owns everything built so far: every route (h1a, h1b, x12, h2a, h2b, x23, h3a, h3b) licensed, every endorsement for a built class, hubs 2 and 3 reached, every stage permit, the tuk tuk, Taxi, MPV and 14-seater van, Headlights, every kit (the Melody horn included, owned but not fitted) and Charging ports. It starts with KSh 1,000,000 and is topped back up to that when it falls under KSh 100,000. Test progress stays across reloads; anything missing from an older test save is added on load.
+- `index.html?testmode=1&testreset=1` deletes the test keys only and starts a fresh test save. The `testreset` flag is then removed from the address, so a reload keeps the new progress.
+- Without `?testmode=1` nothing changes.
 
 ## Read-only state API
 

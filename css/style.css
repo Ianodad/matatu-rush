@@ -53,6 +53,10 @@ kbd {
 }
 .val.bump { animation: bump 0.22s ease-out; }
 .sub { font: 700 14px/1.3 var(--body); color: #b9bfe6; letter-spacing: 0.06em; white-space: nowrap; }
+/* Revision 8.4 (REV8-4-RESPECT 7.1): the trip HUD Respect chip, one line beside the fare on a real Career trip. 14 px
+   minimum, nowrap, no new glow. At the trip cap the muted colour (--muted or the .sub tone) marks "max". */
+.rchip { font: 700 14px/1.3 var(--body); color: #9fd8ff; letter-spacing: 0.04em; white-space: nowrap; margin-top: 2px; }
+.rchip.max { color: #b9bfe6; }
 .hud-mid { display: flex; flex-direction: column; align-items: center; padding-top: 2px; }
 .zone {
   font: italic 900 clamp(14px, 3.4vw, 20px)/1 var(--display); letter-spacing: 0.08em; color: #0a0a14;
@@ -128,6 +132,30 @@ kbd {
 .horn.nitro { border-color: var(--cyan); box-shadow: 0 0 26px rgba(33, 230, 255, 0.7); }
 .horn.nitro i { background: linear-gradient(90deg, #1b7bff, var(--cyan)); }
 .horn:active { transform: scale(0.97); }
+/* phase 9 (revision 8.2): the overlap button beside the horn, Career only, on a vehicle that owns overlap. With it shown
+   the row tightens so four controls fit at 320 px. Its text is never under 14 px. */
+#controls.ovlon { gap: 6px; }
+#controls.ovlon .pad { flex-basis: 84px; min-width: 52px; }
+#controls.ovlon .horn { flex-basis: 190px; min-width: 88px; padding: 0 8px; }
+.ovl {
+  position: relative; flex: 0 1 150px; min-width: 76px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  background: rgba(16, 15, 40, 0.82); border: 2px solid #8a6a2a; border-radius: 16px; padding: 0 6px; color: #fff;
+}
+.ovl i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; transform-origin: left center; transform: scaleX(0); background: linear-gradient(90deg, #a05a00, #ffb020); opacity: 0.85; }
+.ovl .hl, .ovl .orow, .ovl kbd { position: relative; }
+.ovl .hl { font: italic 900 16px/1 var(--display); letter-spacing: 0.04em; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5); }
+.ovl .orow { display: flex; align-items: center; gap: 5px; min-height: 14px; }
+.ovl .pips { display: flex; gap: 4px; }
+.ovl .pips b { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #ffb020; background: transparent; }
+.ovl .pips b.full { background: #ffb020; }
+.ovl .pips b.cool { background: conic-gradient(#ffb020 var(--p, 0%), transparent 0); }
+.ovl .why { font: 700 14px/1 var(--body); color: #ffd28a; }
+.ovl kbd { font-size: 14px; }
+.ovl.ready { border-color: #ffb020; box-shadow: 0 0 18px rgba(255, 176, 32, 0.5); }
+.ovl.on { border-color: #ffb020; box-shadow: 0 0 24px rgba(255, 176, 32, 0.75); }
+.ovl.grey { border-color: #55556e; color: #b8b8cc; }
+.ovl.grey .hl { opacity: 0.7; }
+.ovl:active { transform: scale(0.97); }
 
 /* ---------- screens ---------- */
 .screen {
@@ -211,7 +239,7 @@ kbd {
 
 @media (max-width: 700px), (pointer: coarse) {
   :root { --ctl-h: 76px; }
-  .pad kbd, .horn kbd { display: none; }
+  .pad kbd, .horn kbd, .ovl kbd { display: none; }
   .pad { flex-basis: 104px; }
   .keys p:not(.touch) { display: none; }
   .keys .touch { color: #dfe2ff; font-size: 14px; }
@@ -249,6 +277,7 @@ kbd {
   #title .cta { align-self: center; width: 100%; min-height: 56px; }
 }
 @media (max-height: 700px) and (min-width: 700px) {
+  #title .panel { width: min(820px, 100%); }
   #title .cta { flex: 0 1 300px; width: auto; }
   .rules { grid-template-columns: 1fr 1fr; margin: 10px 0; }
   #howto .panel.small { width: min(720px, 100%); padding: 12px 16px; }
@@ -266,4 +295,593 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   .horn.ready, .newbest, .val.bump, .combo.pulse, #hearts svg.pop { animation: none; }
   .cta { transition: none; }
+}
+
+/* ---------- Career (phase 2): title button, Depot, Base, Career rows on the result screen ---------- */
+.ghost.career { border-color: var(--lime); color: #eaffc8; }
+.ghost.career:hover { border-color: var(--yellow); }
+.panel.depot {
+  width: min(760px, 100%); text-align: left; background: var(--panel); border: 2px solid #3b3b78; border-radius: 20px;
+  padding: 14px 16px 16px; box-shadow: 0 0 50px rgba(182, 255, 60, 0.12);
+}
+.dtop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.dhead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex: 1 1 260px; min-width: 0; }
+.h2.dh { font-size: clamp(30px, 8vw, 42px); transform: rotate(-2deg); color: var(--lime); text-shadow: 3px 3px 0 #2c5c00, 0 0 22px rgba(182, 255, 60, 0.45); }
+.wallet { margin: 0; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.wallet .wl { font: 800 14px/1 var(--body); letter-spacing: 0.16em; text-transform: uppercase; color: #aeb4dc; }
+.wallet b { font: italic 900 28px/1 var(--display); color: var(--yellow); letter-spacing: 0.02em; }
+.tabs { display: flex; gap: 8px; flex: 1 1 220px; max-width: 360px; }
+.tab {
+  flex: 1 1 0; min-height: 44px; padding: 6px 12px; font: 800 16px/1 var(--body); letter-spacing: 0.12em; text-transform: uppercase;
+  color: #dfe2ff; background: rgba(20, 18, 50, 0.85); border: 1.5px solid #5b5ba6; border-radius: 12px;
+}
+.tab[aria-selected="true"] { color: #0a0a14; background: var(--cyan); border-color: var(--cyan); }
+.notices { margin: 10px 0 0; display: grid; gap: 6px; }
+.note { margin: 0; padding: 7px 10px; font: 700 14px/1.3 var(--body); color: #ffe9b0; background: rgba(255, 138, 31, 0.12); border: 1.5px solid rgba(255, 138, 31, 0.7); border-radius: 10px; }
+.note.stale, .note.failed, .note.nostore { color: #ffd0d8; background: rgba(255, 59, 92, 0.12); border-color: rgba(255, 59, 92, 0.75); }
+.pane { margin-top: 12px; }
+.route { padding: 12px 14px; background: rgba(255, 255, 255, 0.05); border: 1.5px solid rgba(182, 255, 60, 0.5); border-radius: 14px; margin-bottom: 14px; }
+.rhub { margin: 0; font: 800 14px/1.2 var(--body); letter-spacing: 0.14em; text-transform: uppercase; color: #aeb4dc; }
+.rname { margin: 4px 0 2px; font: italic 900 30px/1 var(--display); color: #fff; letter-spacing: 0.02em; }
+.rline { margin: 4px 0 10px; font-size: 15px; color: #dfe2ff; }
+.rfacts { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rfacts div, .pvs div { background: rgba(255, 255, 255, 0.06); border-radius: 10px; padding: 6px 8px; min-width: 0; }
+.rfacts dt, .pvs dt { font: 800 14px/1.1 var(--body); letter-spacing: 0.06em; color: #aeb4dc; }
+.rfacts dd, .pvs dd { margin: 3px 0 0; font: 700 16px/1.15 var(--body); color: #fff; }
+.pane .actions .cta { max-width: 360px; }
+.base { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tile {
+  width: 100%; min-height: 58px; padding: 7px 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left;
+  background: rgba(20, 18, 50, 0.85); border: 2px solid #5b5ba6; border-radius: 12px;
+}
+.tile .tn { font: italic 900 21px/1 var(--display); letter-spacing: 0.02em; color: #fff; }
+.tile .tb { font: 700 14px/1.15 var(--body); color: #cfd3f2; }
+.tile .tx { font: 800 14px/1 var(--body); color: var(--lime); }
+.tile.owned { border-color: rgba(182, 255, 60, 0.7); }
+.tile.available .tb { color: var(--yellow); }
+.tile.locked .tb { color: #ff9fb0; }
+.tile.on { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(33, 230, 255, 0.35), 0 0 18px rgba(33, 230, 255, 0.3); }
+.pv { display: flex; gap: 12px; align-items: stretch; }
+.pvc { flex: none; width: 104px; height: 140px; background: radial-gradient(70% 60% at 50% 50%, rgba(91, 44, 255, 0.25), rgba(7, 7, 15, 0.6)); border: 1.5px solid #3b3b78; border-radius: 14px; }
+.pvi { flex: 1 1 auto; min-width: 0; }
+.pvn { margin: 0 0 6px; font: italic 900 22px/1.05 var(--display); color: var(--cyan); }
+.pvs { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.pvs div { padding: 4px 7px; }
+.pvs dd { font-size: 15px; }
+.pva { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 48px; }
+.pva .row { display: flex; gap: 8px; flex: 1 1 100%; }
+.pva .cta.buy { flex: 1 1 auto; max-width: 320px; min-height: 50px; font-size: 26px; }
+.pva .ghost { flex: 0 0 auto; }
+.pva .ask { margin: 0; flex: 1 1 100%; font: 700 15px/1.3 var(--body); color: #fff; }
+.pva .state { margin: 0; font: 700 15px/1.3 var(--body); color: #dfe2ff; }
+.pva .state.ok { color: var(--lime); }
+.pva .state.lock { color: #ff9fb0; }
+@media (min-width: 640px) {
+  .base { grid-template-columns: minmax(150px, 210px) 1fr; grid-template-areas: "strip pv" "strip act"; align-items: start; }
+  .strip { grid-area: strip; grid-template-columns: 1fr; }
+  .pv { grid-area: pv; }
+  .pva { grid-area: act; }
+  .pvc { width: 130px; height: 164px; }
+}
+@media (max-height: 520px) {
+  .panel.depot { padding: 10px 14px 12px; }
+  .pane { margin-top: 8px; }
+  .route { padding: 8px 12px; margin-bottom: 10px; }
+  .rline { margin: 2px 0 6px; }
+  .pvc { height: 150px; }
+}
+@media (max-width: 360px) {
+  .panel.depot { padding: 12px 10px 14px; }
+  .rfacts { gap: 6px; }
+  .rfacts div { padding: 5px 6px; }
+  .pvc { width: 92px; }
+}
+#over.career .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#over.career .stats dd { font-size: 20px; }
+#over.career .stats .big dd { font-size: 36px; }
+/* Revision 8.4 (REV8-4-RESPECT 7.2): the result-screen Respect rows, Career only. 14 px minimum, one line each. The
+   capped words are muted; the dent delta uses the shipped #ffb24a warn colour; the new-rank line reuses the yellow.
+   The progress row is a text label plus a visual fill bar (scaleX of the next-tier fraction). Shown on both the
+   result screen (#over) and the kanjo receipt (#receipt) after a Career bank. */
+.respbrk, .respcap, .respdent, .resprank, .rrsp { margin: 2px 0 0; font: 700 14px/1.35 var(--body); color: #cfd6ef; letter-spacing: 0.02em; text-align: center; }
+.respcap { color: #8d94b8; }
+.respdent { color: #ffb24a; }
+.resprank { color: var(--yellow); font-weight: 900; }
+.rrsp { color: #9fd8ff; font-weight: 800; }
+.respbar { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin: 6px 12px 0; font: 700 14px/1.2 var(--body); color: #9fd8ff; }
+.respbar .rpt { display: flex; justify-content: space-between; letter-spacing: 0.02em; }
+.respbar .rbl { color: var(--yellow); }
+.respbar .rbt { color: #cfd6ef; }
+.respbar .rpb { position: relative; height: 6px; background: rgba(159, 216, 255, 0.18); border-radius: 3px; overflow: hidden; }
+.respbar .rbf { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: linear-gradient(90deg, var(--cyan), var(--yellow)); transform-origin: left center; transform: scaleX(0); }
+@media (max-height: 520px) {
+  #over.career .panel.small { width: min(720px, 100%); padding: 12px 16px; }
+  #over.career .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 10px; gap: 6px; }
+  #over.career .h2 { font-size: 34px; }
+  #over.career .tag { margin: 6px auto; }
+}
+@media (max-width: 420px) {
+  #over.career .panel.small { padding: 16px 10px 14px; }
+  #over.career .h2 { font-size: 34px; }
+  #over.career .tag { margin: 8px auto; }
+  #over.career .stats { gap: 6px; margin-bottom: 12px; }
+  #over.career .stats div { padding: 6px 4px; }
+  #over.career .stats dt { letter-spacing: 0.02em; }
+  #over.career .stats dd { font-size: 18px; }
+  #over.career .stats .big { display: flex; justify-content: center; align-items: baseline; gap: 10px; }
+  #over.career .stats .big dd { margin: 0; font-size: 30px; }
+}
+
+/* ---------- Career phase 3: route picker, Map tab, locked class lines, arrival line ---------- */
+.rtop { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.rsel {
+  max-width: 100%; min-height: 36px; padding: 4px 8px; font: 700 15px/1.2 var(--body); color: #fff;
+  background: rgba(20, 18, 50, 0.95); border: 1.5px solid #5b5ba6; border-radius: 10px;
+}
+.rsel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.nodrive { margin: 0; flex: 1 1 100%; max-width: 420px; font: 700 15px/1.3 var(--body); color: #ff9fb0; }
+.lk { width: 14px; height: 14px; flex: none; vertical-align: -2px; margin-right: 4px; fill: currentColor; stroke: currentColor; }
+.lk path { fill: none; }
+.pvs .cls { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; background: rgba(255, 255, 255, 0.04); border: 1px dashed rgba(170, 180, 224, 0.45); }
+.pvs .cls dt { color: #fff; letter-spacing: 0.02em; font-size: 15px; }
+.pvs .cls dd { margin: 0; font: 700 14px/1.15 var(--body); color: #aeb4dc; }
+.arrive { margin: 0 auto 12px; max-width: 30em; padding: 6px 10px; font: 700 15px/1.3 var(--body); color: #0a0a14; background: var(--lime); border-radius: 8px; }
+.map { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.hubs {
+  list-style: none; margin: 0; padding: 2px 4px 2px 0; display: grid; gap: 8px; max-height: max(38vh, calc(100vh - 430px)); overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: #5b5ba6 transparent;
+}
+.hub { position: relative; padding: 6px 8px 8px; background: rgba(255, 255, 255, 0.04); border: 1.5px solid #3b3b78; border-radius: 12px; }
+.hub.reached { border-color: rgba(182, 255, 60, 0.55); }
+/* the link edge from one hub to the next */
+.hub + .hub::before { content: ""; position: absolute; left: 22px; top: -10px; width: 3px; height: 10px; background: #5b5ba6; }
+.hub.reached + .hub.reached::before { background: var(--lime); }
+.hh { margin: 0 0 6px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font: italic 900 20px/1.1 var(--display); color: #fff; letter-spacing: 0.02em; }
+.hh .hn { font: 800 14px/1 var(--body); font-style: normal; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cyan); }
+.hh .hs { flex: 1 1 auto; text-align: right; font: 700 14px/1.2 var(--body); font-style: normal; letter-spacing: 0; color: #aeb4dc; }
+.hub.reached .hh .hs { color: var(--lime); }
+.mroutes { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.mr {
+  width: 100%; min-height: 44px; padding: 5px 9px; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "n b" "s b";
+  align-items: center; column-gap: 8px; text-align: left; background: rgba(20, 18, 50, 0.85); border: 1.5px solid #5b5ba6; border-radius: 10px;
+}
+.mr .mn { grid-area: n; font: 700 15px/1.15 var(--body); color: #fff; min-width: 0; }
+.mr .ms { grid-area: s; font: 600 14px/1.15 var(--body); color: #aeb4dc; }
+.mr .mb { grid-area: b; font: 800 14px/1.1 var(--body); color: #dfe2ff; white-space: nowrap; display: flex; align-items: center; }
+.mr.link { border-style: dashed; }
+.mr.licensed { border-color: rgba(182, 255, 60, 0.7); }
+.mr.licensed .mb { color: var(--lime); }
+.mr.available .mb { color: var(--yellow); }
+.mr.locked .mb { color: #ff9fb0; }
+.mr.on { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(33, 230, 255, 0.3); }
+/* revision 8.4 R3 (spec 7.3): the small tier tag beside a part, vehicle or route name in the detail panel. 14 px
+   minimum, body font, uppercase, muted cyan so it reads as metadata. Wraps on its own line at 320 px when needed. */
+.tiertag { display: inline-block; margin-left: 8px; padding: 1px 7px; font: 700 14px/1.2 var(--body); letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--cyan); background: rgba(33, 230, 255, 0.12); border: 1px solid rgba(33, 230, 255, 0.35); border-radius: 8px; vertical-align: middle; font-style: normal; white-space: nowrap; }
+.mdet { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 10px; background: rgba(255, 255, 255, 0.05); border: 1.5px solid rgba(33, 230, 255, 0.45); border-radius: 12px; }
+.mdet .mdh { margin: 0; flex: 1 1 100%; font: italic 900 22px/1.05 var(--display); color: var(--cyan); }
+.mdet .mdl { margin: 0; flex: 1 1 100%; font: 600 15px/1.3 var(--body); color: #dfe2ff; }
+.mdet .row { display: flex; gap: 8px; flex: 1 1 100%; }
+.mdet .cta.buy { flex: 1 1 auto; max-width: 320px; min-height: 48px; font-size: 24px; }
+.mdet .ask { margin: 0; flex: 1 1 100%; font: 700 15px/1.3 var(--body); color: #fff; }
+.mdet .state { margin: 0; font: 700 15px/1.3 var(--body); color: #dfe2ff; }
+.mdet .state.ok { color: var(--lime); }
+.mdet .state.lock { color: #ff9fb0; }
+@media (min-width: 640px) {
+  .map { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
+  .hubs { max-height: min(52vh, 430px); }
+}
+@media (max-height: 520px) {
+  .hubs { max-height: 50vh; }
+  .hh { font-size: 18px; margin-bottom: 4px; }
+  .mr { min-height: 40px; padding: 3px 8px; }
+  .mdet .mdh { font-size: 20px; }
+  .rsel { min-height: 32px; }
+}
+/* narrow Base (single column): the preview canvas beside the name and the four stats, the two locked class lines
+   full width under them, and the "Next trip" mark as a corner chip, so the tab never scrolls */
+@media (max-width: 639px) {
+  .base { gap: 8px; }
+  .tile { position: relative; min-height: 52px; padding: 6px 9px; }
+  .tile .tn { font-size: 19px; }
+  /* the next-trip vehicle: a lime edge; the words stay for screen readers */
+  .tile.next { box-shadow: inset 6px 0 0 var(--lime); padding-left: 14px; }
+  .tile .tx { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pvn .pvplate { display: none; }
+  .rfacts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rfacts div:first-child { grid-column: 1 / -1; }
+  .pv { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 4px; align-items: start; }
+  .pv .pvc { grid-row: 1 / span 5; width: 84px; height: 124px; }
+  .pvi, .pvi .pvs { display: contents; }
+  .pvi .pvn { grid-column: 2; margin: 0; font-size: 20px; }
+  .pvs div:not(.cls) { grid-column: 2; display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 2px 7px; }
+  .pvs div:not(.cls) dd { margin: 0; text-align: right; }
+  .pvs .cls { grid-column: 1 / -1; padding: 3px 8px; }
+  .pvs .cls dt { font-size: 14px; }
+}
+/* the smallest phones (320 px): tighter screen and panel padding so Base with four classes, the class lines and the
+   buy confirm step fit without scrolling */
+@media (max-width: 360px) {
+  #depot.screen { padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); }
+  .panel.depot { padding: 10px 9px 10px; }
+  .pane { margin-top: 8px; }
+  .base { gap: 6px; }
+  .strip { gap: 6px; }
+  .tile { min-height: 48px; padding: 5px 8px; gap: 2px; }
+  .pvs .cls { padding: 2px 7px; }
+  .pva { min-height: 44px; }
+  .pva .cta.buy { min-height: 46px; }
+  .pva .ask { line-height: 1.25; }
+}
+
+/* ---------- Career phase 4: kanjo badge, risk row, Permits tab, impound, receipt ---------- */
+.kbadge {
+  margin-top: 5px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 6px;
+  font: 800 14px/1 var(--body); letter-spacing: 0.1em; border-radius: 6px; white-space: nowrap;
+}
+.kbadge.ok { color: #0a0a14; background: var(--lime); box-shadow: 0 0 12px rgba(182, 255, 60, 0.45); }
+.kbadge.risk { color: #1a0d00; background: #ff9a2e; }
+.kbadge.risk .tk { display: none; }
+.kbadge.pulse { animation: bump 0.45s ease-out; }
+.tk { width: 15px; height: 15px; flex: none; vertical-align: -2px; margin-right: 4px; stroke: currentColor; }
+.kbadge .tk { margin: 0; }
+/* playtest fixes 1 to 3 (AC-13): on narrow phones the centre column overlaps the fare column, so a 4 or 5 digit fare ran
+   under the chip. Up to 420 px wide the chip drops below the fare and BEST lines (the HUD bottom, and so the combo chip
+   and the canvas banners, move down with it). */
+@media (max-width: 420px) {
+  .hud-mid .kbadge { margin-top: 38px; }
+}
+.wn { width: 15px; height: 15px; flex: none; vertical-align: -2px; margin-right: 4px; fill: #ffb24a; }
+.clp { width: 16px; height: 16px; flex: none; vertical-align: -3px; margin: 0 5px 0 0; fill: currentColor; stroke: currentColor; }
+.clp circle:first-child { fill: none; }
+/* the Trip tab picker already names the route, so the heading is kept for screen readers only */
+.route.picker .rname { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+.route.picker .rtop { margin-bottom: 4px; }
+.risk { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.papers { margin: 0; flex: 1 1 auto; display: flex; align-items: center; font: 800 15px/1.2 var(--body); }
+.papers.ok { color: var(--lime); }
+.papers.bad { color: #ffb24a; }
+.papers.stops { flex: 0 1 auto; padding: 4px 8px; border: 1.5px dashed rgba(182, 255, 60, 0.6); border-radius: 10px; font-size: 14px; }
+.tog {
+  min-height: 36px; padding: 4px 10px 4px 8px; display: inline-flex; align-items: center; gap: 6px; font: 700 15px/1 var(--body); color: #dfe2ff;
+  background: rgba(20, 18, 50, 0.85); border: 1.5px solid #5b5ba6; border-radius: 10px;
+}
+/* the pressed state is a filled box as well as a colour */
+.tog::before { content: ""; width: 12px; height: 12px; flex: none; border: 2px solid currentColor; border-radius: 3px; }
+.tog[aria-pressed="true"] { color: #ffe0b8; background: rgba(255, 138, 31, 0.2); border-color: #ff8a1f; }
+.tog[aria-pressed="true"]::before { background: #ff8a1f; border-color: #ff8a1f; }
+.tog:hover { border-color: var(--cyan); }
+.riskline { margin: 0; flex: 1 1 100%; font: 700 14px/1.25 var(--body); color: #ffd7a0; }
+.state.risk { color: #ffb24a !important; }
+.state.hold { color: #ffd7a0 !important; flex: 1 1 100%; }
+.ghost.risk { border-color: #ff8a1f; color: #ffe0b8; }
+.tile.held { background: rgba(40, 38, 60, 0.9); border-color: #ff8a1f; }
+.tile.held .tn { color: #b9bfe6; }
+.tile.held .tb { color: #ffb24a; }
+.tile.held .clp { margin: 0; color: #ffb24a; }
+.tabs { max-width: 440px; }
+.tab { padding: 6px 8px; letter-spacing: 0.08em; }
+@media (max-width: 420px) {
+  .tabs { gap: 5px; }
+  .tab { padding: 6px 2px; font-size: 14px; letter-spacing: 0.03em; }
+}
+/* receipt */
+#receipt .panel.small.receipt { width: min(560px, 100%); padding: 18px 16px 16px; text-align: center; box-shadow: 0 0 60px rgba(255, 59, 92, 0.25); }
+.h2.rh { font-size: clamp(32px, 9vw, 46px); color: #ff5a66; text-shadow: 3px 3px 0 #5b1c30, 0 0 26px rgba(255, 59, 92, 0.55); }
+#receipt .tag { margin: 10px auto 8px; }
+.rlist { list-style: none; margin: 0 0 10px; padding: 0 2px 0 0; display: grid; gap: 6px; text-align: left; max-height: 34vh; overflow-y: auto; overscroll-behavior: contain; }
+.rlist li { padding: 6px 10px; background: rgba(255, 59, 92, 0.08); border: 1.5px solid rgba(255, 59, 92, 0.5); border-radius: 10px; }
+.ro { margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 700 16px/1.2 var(--body); color: #fff; }
+.ro span { font: italic 900 20px/1 var(--display); color: var(--yellow); white-space: nowrap; }
+.rl { margin: 2px 0 0; font: 600 14px/1.25 var(--body); color: #cfd3f2; }
+.rsum { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 10px; gap: 6px; }
+.rsum div { padding: 6px 4px; }
+.rsum dt { letter-spacing: 0.04em; }
+.rsum dd { font-size: 20px; }
+.hold { margin: 0 0 8px; padding: 6px 10px; display: flex; align-items: flex-start; gap: 4px; text-align: left; font: 700 15px/1.3 var(--body); color: #ffe0b8; background: rgba(255, 138, 31, 0.14); border: 1.5px solid rgba(255, 138, 31, 0.7); border-radius: 10px; }
+.hold .clp { margin-top: 2px; color: #ffb24a; }
+.rnote { margin: 0 0 12px; font: 600 14px/1.3 var(--body); color: #aeb4dc; }
+@media (max-height: 520px) {
+  #receipt .panel.small.receipt { width: min(760px, 100%); padding: 10px 14px; }
+  .h2.rh { font-size: 32px; }
+  #receipt .tag { margin: 4px auto; }
+  .rlist { max-height: 30vh; margin-bottom: 6px; }
+  .rsum { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: 6px; }
+  .rsum dd { font-size: 18px; }
+  .hold { margin-bottom: 4px; padding: 4px 8px; }
+  .rnote { margin-bottom: 6px; }
+  .risk { margin-top: 6px; gap: 4px 8px; }
+  .tog { min-height: 32px; }
+}
+@media (max-width: 420px) {
+  #receipt .panel.small.receipt { padding: 14px 10px 12px; }
+  .rsum dd { font-size: 18px; }
+}
+@media (max-width: 420px) {
+  .papers:not(.stops) { flex: 1 1 100%; }
+  .tog { flex: 1 1 0; justify-content: center; }
+  .tog .lng { display: none; }
+  #paneTrip .actions { flex-wrap: nowrap; }
+  #paneTrip .actions .cta { flex: 1 1 auto; min-width: 0; padding: 8px 10px; }
+  #paneTrip .actions .ghost { flex: 0 0 auto; padding: 8px 14px; }
+  #paneTrip .nodrive { flex: 1 1 auto; }
+  .map.offer .hubs { max-height: max(21vh, calc(100vh - 480px)); }
+  #receipt .tag { margin: 6px auto; }
+  .rlist { max-height: 26vh; }
+  .rsum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #receipt .actions { flex-wrap: nowrap; }
+  #receipt .actions .cta { flex: 1 1 auto; min-width: 0; padding: 8px 10px; font-size: 28px; }
+  #receipt .actions .ghost { flex: 0 0 auto; }
+  .hold { font-size: 14px; }
+}
+@media (max-width: 360px) {
+  #receipt.screen { padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); }
+  #receipt .cta small { display: none; }
+  .h2.rh { font-size: 30px; }
+}
+.map.offer .mdet .cta.buy { min-height: 44px; font-size: 22px; }
+@media (min-width: 640px) {
+  .pva .state.hold { flex: 1 1 280px; font-size: 14px; line-height: 1.25; padding: 4px 8px; }
+  .pva .state.hold + .cta.buy { flex: 0 1 200px; font-size: 24px; padding: 8px 12px; }
+}
+@media (max-width: 639px) {
+  .pva .state.hold { font-size: 14px; line-height: 1.2; padding: 4px 8px; }
+}
+@media (max-width: 360px) {
+  .pva .state.hold + .cta.buy { min-height: 42px; }
+  .pva:has(.state.hold) { gap: 4px; }
+  .pva .state.hold { padding: 2px 6px; }
+  .tile.held .tb { font-size: 14px; }
+}
+@media (max-height: 520px) {
+  .rsum { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .h2.rh { font-size: 28px; }
+  .rlist li { padding: 4px 8px; }
+  .rsum div { padding: 4px; }
+  .rsum dd { margin-top: 3px; }
+  #receipt .actions .cta { min-height: 48px; font-size: 26px; flex: 0 1 360px; }
+  #receipt .actions .ghost { min-height: 44px; }
+}
+
+/* ---------- Career phase 5: route card conditions, Crew tab (respect and ranks, crew skills), Base parts view ---------- */
+/* the trip's conditions sit in the route line: departure, light and weather, then the first rain notice when it applies */
+.rcond { font-weight: 700; color: #ffe9a8; }
+.rcond.day { color: #c9f0ff; }
+.rcond.night { color: #ffd28a; }
+.firstrain { font-weight: 700; color: #9fd0ff; }
+.firstrain[hidden] { display: none; }
+.pva .ghost.parts { min-height: 44px; border-color: var(--cyan); color: #dff8ff; }
+.bparts { display: grid; gap: 8px; }
+.pphead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pphead .pvn { margin: 0; min-width: 0; }
+.pphead .back { flex: none; min-height: 40px; padding: 6px 12px; }
+.bparts .state.hold { margin: 0; font: 700 15px/1.3 var(--body); color: #ffb3c0; }
+.ppstats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 6px; }
+.ppstats div:not(.cls) { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 3px 7px; }
+.ppstats div:not(.cls) dd { margin: 0; text-align: right; font-size: 15px; }
+.ppstats .cls { padding: 3px 8px; }
+.ppstats dd .to { font-weight: 800; color: var(--lime); }
+/* narrow screens: the stat panel and the part list share one scroll box, the picked card's detail stays below it (its
+   "now to next" line repeats any stat the pick would change) */
+#baseParts:not([hidden]) { display: flex; flex-direction: column; }
+#baseParts > * { flex: none; }
+.pscroll { display: grid; align-content: start; gap: 8px; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px;
+  scrollbar-width: thin; scrollbar-color: #5b5ba6 transparent; }
+#baseParts > .pscroll { flex: 1 1 auto; min-height: 90px; }
+.pscroll .hubs { max-height: none; overflow: visible; }
+.bparts .mdet .mdl { font-size: 14px; }
+.bparts .mdet .chg { color: var(--lime); font-weight: 700; }
+@media (min-width: 640px) {
+  #baseParts:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "head list" "hold list" "stats list" "stats det"; align-items: start; column-gap: 12px; row-gap: 8px; }
+  .bparts .pphead { grid-area: head; }
+  .bparts #ppHold { grid-area: hold; }
+  #baseParts > .pscroll { display: contents; }
+  .bparts .ppstats { grid-area: stats; }
+  .bparts #partList { grid-area: list; align-self: stretch; max-height: none; min-height: 0; overflow-y: auto; }
+  .bparts #partDetail { grid-area: det; }
+}
+@media (max-height: 520px) {
+  .bparts .pphead .pvn { font-size: 19px; }
+  .bparts .mdet .mdh { font-size: 18px; }
+  .bparts .mdet .cta.buy { min-height: 42px; font-size: 20px; }
+  .bparts .pphead .back { min-height: 34px; padding: 4px 10px; }
+  .bparts { gap: 5px; }
+  .ppstats { gap: 3px 6px; }
+  .ppstats div:not(.cls) { padding: 1px 7px; }
+  .ppstats .cls { padding: 1px 8px; }
+  .bparts .mdet { padding: 5px 8px; gap: 4px 8px; }
+}
+.mr.part.notsold { opacity: 0.72; border-style: dashed; }
+.mdet .kitline { color: #ffe9a8; }
+.crew .rbox { padding-bottom: 10px; }
+.rsn { margin: 0 0 6px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.rsn b { font: italic 900 34px/1 var(--display); color: var(--yellow); }
+.rsn .rsl { font: 700 14px/1.2 var(--body); color: #dfe2ff; }
+.rbar { height: 10px; background: rgba(255, 255, 255, 0.1); border-radius: 6px; overflow: hidden; margin-bottom: 8px; }
+.rbar span { display: block; height: 100%; background: linear-gradient(90deg, var(--lime), var(--yellow)); }
+.rparts { margin: 0 0 6px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.rparts div { background: rgba(255, 255, 255, 0.06); border-radius: 8px; padding: 4px 6px; min-width: 0; }
+.rparts dt { font: 800 14px/1.1 var(--body); color: #aeb4dc; }
+.rparts dd { margin: 2px 0 0; font: 700 16px/1.1 var(--body); color: #fff; }
+/* revision 8.4 R3 (spec 7.4): the expandable Play row sub-grid (Trips, Loads, Hoots, Boosts, Cleared, Dodges, Full
+   chains, Carried over). Smaller than .rparts so the expanded view still fits 320 px. */
+.playrow { margin: 0 0 6px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 6px 7px; background: rgba(33, 230, 255, 0.07); border: 1px solid rgba(33, 230, 255, 0.22); border-radius: 8px; }
+.playrow div { min-width: 0; }
+.playrow dt { font: 700 14px/1.1 var(--body); color: #aeb4dc; }
+.playrow dd { margin: 1px 0 0; font: 700 15px/1.1 var(--body); color: #dfe2ff; }
+/* revision 8.4 R3 (spec 7.4): the one-line caps note ("Up to 3 Respect per road section each trip. Spamming earns
+   nothing."). 14 px minimum. Muted colour so it reads as help text. */
+.capsnote { margin: 0 0 6px; font: 600 14px/1.3 var(--body); color: #8d94b8; }
+/* revision 8.4 R3 (spec 6 step 6): "since this update" lifetime counters block */
+.lifetime { margin: 0 0 2px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.lifetime div { background: rgba(255, 255, 255, 0.04); border-radius: 6px; padding: 3px 6px; min-width: 0; }
+.lifetime dt { font: 700 14px/1.1 var(--body); color: #8890c0; }
+.lifetime dd { margin: 1px 0 0; font: 700 15px/1.1 var(--body); color: #cfd6ef; }
+.lifelbl { margin: 0 0 6px; font: 600 14px/1.1 var(--body); color: #8d94b8; letter-spacing: 0.02em; }
+/* revision 8.4 R3 (spec 7.4): the rank gloss shown beside the rank name in the Crew header */
+.rgloss { font: 600 14px/1.2 var(--body); color: #aeb4dc; font-style: italic; }
+.trust { margin: 0 0 6px; font: 700 15px/1.3 var(--body); color: var(--lime); }
+.trust.dented { color: #ffb24a; }
+.ranks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.ranks li { font: 700 14px/1.2 var(--body); color: #aeb4dc; padding: 2px 7px; border: 1px solid #3b3b78; border-radius: 8px; }
+.ranks li span { color: #8890c0; }
+.ranks li.past { color: #dfe2ff; border-color: #5b5ba6; }
+.ranks li.on { color: #0a0a14; background: var(--lime); border-color: var(--lime); }
+.ranks li.on span { color: #1a3300; }
+/* revision 8.4 R3 (spec 7.4): the ladder variant that shows every tier as a stacked row with gloss and "what each opens" */
+.ranks.ladder { flex-direction: column; gap: 4px; }
+.ranks.ladder li { display: grid; grid-template-columns: auto auto 1fr; column-gap: 8px; row-gap: 2px; padding: 4px 8px; }
+.ranks.ladder .rnm { grid-column: 1; }
+.ranks.ladder .rat { grid-column: 2; }
+.ranks.ladder .rgl { grid-column: 1 / -1; font: 600 14px/1.2 var(--body); color: #8890c0; font-style: italic; }
+.ranks.ladder .rop { grid-column: 1 / -1; font: 700 14px/1.2 var(--body); color: #9fd8ff; }
+.ranks.ladder li.on .rgl, .ranks.ladder li.on .rop { color: #1a3300; }
+@media (max-width: 639px) {
+  .ppstats div:not(.cls) { grid-column: auto; }
+  .rparts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .playrow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lifetime { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* five Depot tabs: each tab as wide as its word on narrow screens, so Permits never clips */
+@media (max-width: 520px) {
+  .tabs { gap: 5px; max-width: none; }
+  .tab { flex: 1 1 auto; padding: 6px 7px; letter-spacing: 0.05em; font-size: 15px; }
+}
+@media (max-width: 360px) {
+  .tabs { gap: 4px; }
+  .tab { padding: 5px 5px; letter-spacing: 0.02em; font-size: 14px; }
+}
+@media (min-width: 521px) {
+  .tabs { max-width: 440px; }
+}
+@media (max-width: 420px), (max-height: 520px) {
+  #paneTrip .route { padding: 8px 10px; margin-bottom: 8px; }
+  #paneTrip .rline { margin-bottom: 6px; }
+  #paneTrip .rfacts div { padding: 4px 7px; }
+  #paneTrip .rfacts dd { margin-top: 1px; }
+}
+@media (max-width: 420px) and (max-height: 600px) {
+  #paneTrip .actions .cta { min-height: 50px; padding-top: 4px; padding-bottom: 4px; }
+  #paneTrip .actions .ghost { min-height: 48px; }
+  #paneTrip .risk { margin-top: 4px; }
+}
+/* an impounded vehicle: the release button and the Parts button share one row */
+.pva:has(.state.hold) .ghost.parts { flex: 0 0 auto; }
+@media (max-width: 420px) { .pva .parts .lng { display: none; } }
+/* the smallest phones: the three route facts as label and value on one line each */
+@media (max-width: 360px) and (max-height: 600px) {
+  #paneTrip .rfacts { grid-template-columns: 1fr; gap: 4px; }
+  #paneTrip .rfacts div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 3px 8px; }
+  #paneTrip .rfacts dd { margin: 0; text-align: right; }
+  .tab { min-height: 40px; }
+  #paneTrip .route { margin-bottom: 6px; }
+  #paneTrip .rline { margin: 2px 0 4px; }
+}
+
+/* ---------- Career phase 6 (revision 8.3): the "night trips locked" padlock row, while Headlights are not owned ---------- */
+/* It is the last piece of the route line and sits on its own row under the conditions. Where the card is short of room
+   (a small or short screen with a risk line showing) it runs on at the end of the conditions line instead. */
+.rnight { display: block; margin-top: 3px; font: 700 14px/1.3 var(--body); color: #ffd28a; }
+.rnight[hidden] { display: none; }
+.mdet .nightlock { font-weight: 700; color: #ffd28a; }
+/* short or very small screens: the Map detail box has no spare line, so its text runs a little tighter (never under 14 px) */
+@media (max-height: 520px) {
+  .map.offer .mdet { gap: 4px 8px; padding: 6px 10px; }
+  .map.offer .mdet .mdl, .map.offer .mdet .state { font-size: 14px; line-height: 1.2; }
+}
+@media (max-width: 360px) and (max-height: 600px) {
+  .map .mdet { gap: 4px 8px; padding: 6px 10px; }
+  .map .mdet .mdl, .map .mdet .state { font-size: 14px; line-height: 1.2; }
+}
+@media (max-width: 420px), (max-height: 520px) {
+  #paneTrip .rnight { margin-top: 1px; line-height: 1.2; }
+  #paneTrip .route.risky .rnight { display: inline; margin: 0; }
+}
+/* the fullest card (a risk line, and perhaps the first rain notice, on the smallest or shortest screens): the route line
+   runs a little tighter, never under 14 px, so the padlock row still fits without scrolling */
+@media (max-width: 360px) and (max-height: 600px), (max-height: 520px) {
+  #paneTrip .route.risky .rline { font-size: 14px; line-height: 1.2; }
+  #paneTrip .route.risky .rnight { line-height: 1.2; }
+}
+@media (max-width: 360px) and (max-height: 600px) {
+  #paneTrip .route.risky .rline { margin-bottom: 2px; }
+  #paneTrip .route.risky .risk { margin-top: 2px; gap: 3px 8px; }
+  #paneTrip .route.risky .riskline { line-height: 1.2; }
+}
+
+/* ---------- Career phase 7 (revision 8): the kit preview (cabin view), the Settings sheet, reduced flash ---------- */
+/* The cabin view sits in the parts header between the vehicle name and the Vehicles button, so it is on screen whichever
+   card is picked and takes no line from the list or the detail box. Wide and tall screens have room under the stat
+   panel: there it is drawn large, with its caption. */
+.kprev { margin: 0; flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; border-radius: 10px; }
+.kpc { display: block; width: 92px; height: 46px; background: radial-gradient(70% 70% at 50% 50%, rgba(91, 44, 255, 0.25), rgba(7, 7, 15, 0.6)); border: 1.5px solid #3b3b78; border-radius: 10px; }
+.kpcap { display: none; font: 700 14px/1.2 var(--body); color: #c9f0ff; text-align: center; }
+.pphead .pvn { flex: 1 1 auto; }
+/* a tap on a kit card pulses the preview twice; under reduced flash, or reduced motion, it stays steady */
+.kprev.pulse .kpc { animation: kpulse 0.5s ease-in-out 2; }
+@keyframes kpulse { 0%, 100% { border-color: #3b3b78; box-shadow: none; } 50% { border-color: var(--cyan); box-shadow: 0 0 14px rgba(33, 230, 255, 0.7); } }
+body.rflash .kprev.pulse .kpc { animation: none; border-color: var(--cyan); }
+@media (prefers-reduced-motion: reduce) { .kprev.pulse .kpc { animation: none; border-color: var(--cyan); } }
+/* the smallest and the shortest screens: the preview is no taller than the Vehicles button beside it, so the header
+   row keeps its phase 6 height; on a short wide screen the plate and level give way to it (as on narrow screens) */
+@media (max-width: 360px) { .kpc { width: 74px; height: 37px; } }
+@media (max-height: 520px) {
+  .kpc { width: 68px; height: 31px; }
+  .bparts .pphead .pvn .pvplate { display: none; }
+}
+@media (min-width: 640px) and (min-height: 521px) {
+  #baseParts:not([hidden]) { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.15fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "name back list" "hold hold list" "stats stats list" "prev prev list" "prev prev det"; }
+  .bparts .pphead { display: contents; }
+  .bparts .pphead .pvn { grid-area: name; align-self: center; }
+  .bparts .pphead .back { grid-area: back; }
+  .bparts #ppHold { grid-area: hold; }
+  .bparts .ppstats { grid-area: stats; }
+  .bparts .kprev { grid-area: prev; align-self: start; justify-self: stretch; gap: 6px; }
+  .bparts .kpc { width: 100%; height: clamp(90px, 22vh, 190px); }
+  .bparts .kpcap { display: block; }
+}
+.ghost.parts.prev { border-color: #5b5ba6; color: #dfe2ff; }
+#settings { z-index: 6; background: radial-gradient(120% 90% at 50% 40%, rgba(10, 6, 30, 0.9), rgba(4, 3, 12, 0.97)); }
+#settings .panel.small { width: min(520px, 100%); padding: 18px 16px 16px; }
+#settings .h2 { font-size: clamp(30px, 8vw, 44px); }
+.setlist { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 10px; text-align: left; }
+.setlist li { padding: 8px 10px; background: rgba(255, 255, 255, 0.06); border: 1.5px solid rgba(255, 255, 255, 0.14); border-radius: 12px; }
+.setlist .tog.set { width: 100%; min-height: 44px; justify-content: flex-start; font-size: 17px; }
+.setlist .tog.set[aria-pressed="true"] { color: #eaffc8; background: rgba(182, 255, 60, 0.16); border-color: var(--lime); }
+.setlist .tog.set[aria-pressed="true"]::before { background: var(--lime); border-color: var(--lime); }
+.setlist .tog.set[disabled] { opacity: 0.55; }
+.sethelp { margin: 6px 2px 0; font: 600 14px/1.3 var(--body); color: #cfd3f2; }
+.setnote { margin: 0 0 12px; padding: 7px 10px; font: 700 14px/1.3 var(--body); color: #ffd0d8; background: rgba(255, 59, 92, 0.12); border: 1.5px solid rgba(255, 59, 92, 0.75); border-radius: 10px; }
+.setnote[hidden] { display: none; }
+@media (max-height: 520px) {
+  #settings .panel.small { width: min(720px, 100%); padding: 10px 14px; }
+  #settings .tag { margin: 2px 0 6px; }
+  .setlist { grid-template-columns: 1fr 1fr; margin: 6px 0 8px; gap: 8px; }
+  .setlist .tog.set { min-height: 40px; }
+}
+/* an impounded vehicle: Release and Preview kits share one row on narrow screens (the fee sits under the word), and on
+   short screens both are a little lower, so the vehicle view still fits without scrolling */
+@media (max-width: 639px) {
+  .pva:has(.state.hold) .cta.buy { flex: 1 1 0; min-width: 0; font-size: 22px; padding: 4px 8px; line-height: 1; }
+  .pva:has(.state.hold) .cta.buy small { display: block; margin: 2px 0 0; letter-spacing: 0.08em; }
+}
+/* a short wide screen: the impound line, Release and Preview kits all sit on one row */
+@media (min-width: 640px) and (max-height: 520px) {
+  .pva:has(.state.hold) { flex-wrap: nowrap; }
+  .pva .state.hold { flex: 1 1 0; min-width: 0; line-height: 1.2; }
+  .pva .state.hold + .cta.buy { flex: 0 0 auto; font-size: 22px; padding: 4px 12px; line-height: 1; min-height: 44px; }
+  .pva:has(.state.hold) .cta.buy small { display: block; margin: 2px 0 0; letter-spacing: 0.08em; }
+  .pva:has(.state.hold) .ghost.parts { min-height: 44px; padding: 4px 10px; }
+}
+
+/* TEST MODE edge tag (js/testmode.js, ?testmode=1 only): a small vertical tag on the right edge, mid height, clear of
+   the HUD, the steering and hoot buttons and the Depot tabs; above every screen and never takes a click or touch */
+.test-mode-tag {
+  position: fixed; z-index: 50; pointer-events: none;
+  right: max(0px, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%);
+  writing-mode: vertical-rl; padding: 8px 1px; border-radius: 4px 0 0 4px; background: rgba(255, 46, 99, 0.9); color: #fff;
+  font-family: var(--body); font-weight: 700; font-size: 14px; line-height: 1.1; letter-spacing: 0.12em; white-space: nowrap;
 }

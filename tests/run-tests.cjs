@@ -34,10 +34,126 @@ function check(group, name, ok, detail) {
   results.push({ group, name, ok: !!ok, detail: detail === undefined ? '' : (typeof detail === 'string' ? detail : JSON.stringify(detail)) });
   console.log((ok ? '  PASS ' : '  FAIL ') + '[' + group + '] ' + name + (detail !== undefined ? '  -> ' + (typeof detail === 'string' ? detail : JSON.stringify(detail)) : ''));
 }
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/* ---------- freeze-tolerant time (phase 6 harness fix, revised after the Codex review) ----------
+   Root cause of the recurring "timeout waiting for ... game over" crashes: the game advances its simulation by frame time
+   capped at 0.1 s a frame (js/main.js frame()), so when the machine freezes for a while (a paused VM or container: the
+   wall clock jumps forward, nothing ran) the simulation gains at most 0.1 s, while every wait in this harness counted the
+   whole jump against its budget. A 4 minute freeze used up any 3 s, 30 s or 160 s wait in one step, and drive() gave its
+   run back still running, so the next short wait for the game over screen crashed the suite.
+
+   The fix is to count only time in which the machine actually ran, and to learn that from one independent observer:
+   a heartbeat timer in this process, due every HB ms. When the machine is frozen the heartbeat cannot fire, so a gap of
+   more than STALL_GAP ms between two beats is a freeze, and its length (less the one beat that was due) is taken off the
+   clock. Nothing else is ever taken off: a screenshot, a browser call or a callback that is simply slow leaves the
+   heartbeat beating, so it costs its full time. activeNow() is wall time less the freezes seen so far, and less the one
+   in progress if the heartbeat is overdue right now (so a look taken just after a freeze, before the next beat, is
+   already right). Budgets keep their old values; they are budgets of running time. There are no retries.
+   Limit, stated plainly: the heartbeat lives on this process's event loop, so synchronous work here that blocks it for
+   more than STALL_GAP ms looks like a freeze. Nothing in the browser sections does that (they are awaits and short
+   file writes); the long synchronous Node sections run before the heartbeat starts. */
+const HB = 100, STALL_GAP = 1000;
+const stalls = { count: 0, ms: 0, longest: 0 };
+let hbLast = 0, hbTimer = null, frozenMs = 0;
+function startHeartbeat() {
+  if (hbTimer) return;
+  hbLast = Date.now();
+  hbTimer = setInterval(() => {
+    const now = Date.now(), d = now - hbLast; hbLast = now;
+    if (d > STALL_GAP) { frozenMs += d - HB; stalls.count++; stalls.ms += d - HB; stalls.longest = Math.max(stalls.longest, d - HB); }
+  }, HB);
+  hbTimer.unref();
+}
+/* running time in ms: wall time less every freeze the heartbeat has seen, and less one it is about to see */
+function activeNow() {
+  const now = Date.now(), overdue = hbTimer ? now - hbLast : 0;
+  return now - frozenMs - (overdue > STALL_GAP ? overdue - HB : 0);
+}
+/* a stopwatch of running time: tick() is the running time since it was made */
+function activeClock() {
+  const c = { a0: activeNow(), wall0: Date.now() };
+  c.tick = () => Math.max(0, activeNow() - c.a0);
+  return c;
+}
+const rawSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/* sleep(ms) = ms of running time: after a freeze it keeps waiting, so the page really had that long to run */
+async function sleep(ms) {
+  const c = activeClock();
+  for (;;) { const left = ms - c.tick(); if (left <= 0) return; await rawSleep(Math.min(100, Math.max(1, left))); }
+}
+/* Playwright's own timeouts are wall-clock and inside Playwright, so one freeze can use up a 30 s action timeout while
+   nothing ran. Each page call below is therefore made once, with Playwright's timer off (timeout 0), and its budget (the
+   caller's timeout, or Playwright's default 30 s) is enforced here on the running-time clock. The call is never repeated,
+   so nothing depends on an action being safe to repeat, and no budget is ever renewed: a call that has had its budget of
+   running time fails with a TimeoutError exactly as before. OPT is the index of the options argument of each method. */
+const PW_DEFAULT_TIMEOUT = 30000;
+const OPT = { click: 1, tap: 1, hover: 1, focus: 1, waitForSelector: 1, waitForFunction: 2, goto: 1, reload: 0, selectOption: 2, screenshot: 0, getAttribute: 2, textContent: 1 };
+function activeBudget(target, name, optIndex) {
+  const orig = target[name].bind(target);
+  target[name] = function () {
+    const args = Array.prototype.slice.call(arguments);
+    while (args.length <= optIndex) args.push(undefined);
+    const opts = Object.assign({}, args[optIndex] || {});
+    const budget = typeof opts.timeout === 'number' ? opts.timeout : PW_DEFAULT_TIMEOUT;
+    opts.timeout = 0;
+    args[optIndex] = opts;
+    const call = orig.apply(null, args);
+    if (!(budget > 0)) return call;                      /* the caller asked for no timeout */
+    const c = activeClock();
+    let done = false;
+    const guard = (async () => {
+      while (!done) {
+        if (c.tick() >= budget) {
+          const e = new Error('page.' + name + ': Timeout ' + budget + 'ms of running time exceeded (' + String(typeof args[0] === 'string' ? args[0] : name).slice(0, 80) + '; wall ' + (Date.now() - c.wall0) + ' ms)');
+          e.name = 'TimeoutError';
+          throw e;
+        }
+        await rawSleep(Math.min(50, Math.max(5, budget - c.tick())));
+      }
+    })();
+    call.then(() => { done = true; }, () => { done = true; });
+    guard.catch(() => {});
+    return Promise.race([call, guard.then(() => call)]);
+  };
+}
+/* self-checks of the clock, run once before the browser sections (the heartbeat must be running) */
+async function harnessChecks() {
+  /* A real freeze of this machine can land inside either measurement; then the measurement (not a game check) is taken
+     again, up to five times. */
+  let slow = 0, healthy = false, tries = 0;
+  /* two healthy slow operations of 1,200 ms each: the heartbeat keeps beating, so they cost their full time */
+  for (; tries < 5 && !healthy; tries++) {
+    const a = activeClock(), seen = stalls.count;
+    await rawSleep(1200); await rawSleep(1200);
+    slow = a.tick(); healthy = stalls.count === seen;
+  }
+  check('harness', 'a slow but healthy awaited operation keeps its full cost on the running-time clock (two waits of 1,200 ms count as at least 2,350 ms, and no freeze is recorded)', healthy && slow >= 2350 && slow < 3500, { ms: Math.round(slow), tries });
+  /* a freeze, as this process can make one: the event loop held for 1,600 ms, so the heartbeat cannot beat. A real
+     freeze of the machine may join it; the sums below hold either way. */
+  let justAfter = 0, later = 0, wall = 0, off = 0, one = false;
+  for (tries = 0; tries < 5 && !one; tries++) {
+    const b = activeClock(), seen = stalls.count, ms0 = frozenMs, w0 = Date.now();
+    while (Date.now() - w0 < 1600) { /* hold the event loop */ }
+    justAfter = b.tick();
+    await rawSleep(300);
+    later = b.tick(); wall = Date.now() - w0; off = frozenMs - ms0;
+    /* taken again only if another freeze is in progress at this very moment (the heartbeat is overdue), or two landed */
+    one = stalls.count === seen + 1 && Date.now() - hbLast <= STALL_GAP;
+  }
+  check('harness', 'a gap in the heartbeat (nothing ran for 1,600 ms) is taken off the clock: already on the first look after it (under 400 ms shown), the whole hold (at least 1,400 ms), and once only (running time equals wall time less the one recorded gap)', one && justAfter < 400 && off >= 1400 && Math.abs(wall - off - later) <= 5, { justAfter: Math.round(justAfter), later: Math.round(later), wall, off, tries });
+  /* a page call that never settles fails after its own budget of running time, is called once, and Playwright's timer is off */
+  let calls = 0, sawTimeout = null;
+  const fake = { waitForSelector(sel, o) { calls++; sawTimeout = o && o.timeout; return new Promise(() => {}); }, click(sel, o) { calls++; return Promise.resolve('clicked'); } };
+  activeBudget(fake, 'waitForSelector', 1); activeBudget(fake, 'click', 1);
+  const c = activeClock();
+  let err = null;
+  try { await fake.waitForSelector('#never', { timeout: 400 }); } catch (e) { err = e; }
+  const took = c.tick(), ok = await fake.click('#x');
+  check('harness', 'a page call is made once with its budget counted in running time: one that never settles fails with a TimeoutError after its 400 ms and is not tried again; one that settles returns its value', !!err && err.name === 'TimeoutError' && took >= 380 && took < 1500 && calls === 2 && sawTimeout === 0 && ok === 'clicked', { took: Math.round(took), calls, name: err && err.name });
+}
 
 function watch(page, label) {
   pagesWatched++;
+  for (const m of Object.keys(OPT)) activeBudget(page, m, OPT[m]);
   page.on('console', (m) => {
     if (m.type() === 'error') problems.consoleErrors.push({ page: label, text: m.text() });
     if (m.type() === 'warning') problems.consoleWarnings.push({ page: label, text: m.text() });
@@ -55,14 +171,23 @@ const read = (page, since) => page.evaluate((n) => ({ s: window.MatatuRush.snaps
 const snap = async (page) => (await read(page, 1e9)).s;
 
 async function waitFor(page, pred, timeout, label) {
-  const t0 = Date.now();
+  const c = activeClock();
   let s;
-  while (Date.now() - t0 < timeout) {
+  while (c.tick() < timeout) {
     s = await snap(page);
     if (pred(s)) return s;
     await sleep(30);
   }
-  throw new Error('timeout waiting for ' + label + ' (last mode ' + (s && s.mode) + ', tick ' + (s && s.tick) + ')');
+  /* say why: is the page visible and focused, are frames still being drawn, did the simulation move in the last half second */
+  let why = '';
+  try {
+    why = await page.evaluate(() => new Promise((res) => {
+      let n = 0; const t0 = window.MatatuRush.snapshot().tick;
+      const f = () => { n++; requestAnimationFrame(f); }; requestAnimationFrame(f);
+      setTimeout(() => res('; page ' + document.visibilityState + (document.hasFocus() ? ', focused' : ', not focused') + ', ' + n + ' frames and ' + (window.MatatuRush.snapshot().tick - t0) + ' ticks in 500 ms, screen ' + window.MatatuRush.snapshot().screen), 500);
+    }));
+  } catch (e) { why = '; page not readable: ' + String(e && e.message || e).slice(0, 120); }
+  throw new Error('timeout waiting for ' + label + ' (last mode ' + (s && s.mode) + ', tick ' + (s && s.tick) + why + ', budget ' + timeout + ' ms of running time, wall ' + (Date.now() - c.wall0) + ' ms)');
 }
 
 /* ---------- a test-side driver that only looks at the snapshot and presses real inputs ---------- */
@@ -113,9 +238,9 @@ function decide(s, mode, want) {
 }
 
 async function drive(page, opt) {
-  const t0 = Date.now(), evs = [], seenTypes = new Set(), passed = new Set();
+  const c = activeClock(), evs = [], seenTypes = new Set(), passed = new Set();
   let since = opt.since || 0, s = null;
-  while (Date.now() - t0 < opt.ms) {
+  while (c.tick() < opt.ms) {
     const r = await read(page, since);
     s = r.s;
     for (const x of r.e) { evs.push(x); since = x.i; }
@@ -350,13 +475,13 @@ async function nearMissAndRepair(browser, seed) {
   await page.waitForFunction(() => !!window.MatatuRush);
   const out = { near: null, nearHit: false, repair: null, before: null, after: null, bannerBad: 0, bannerSeen: 0, runs: 0, hits: 0 };
   let since = 0;
-  const t0 = Date.now();
-  for (let r = 0; r < 6 && Date.now() - t0 < 110000 && !(out.near && out.repair); r++) {
+  const nmClock = activeClock();
+  for (let r = 0; r < 6 && nmClock.tick() < 110000 && !(out.near && out.repair); r++) {
     out.runs++;
     if (r === 0) await page.keyboard.press('Enter'); else { await sleep(750); await page.keyboard.press('Enter'); }
     await waitFor(page, (x) => x.mode === 'running', 3000, 'nm run ' + r);
     let prev = null, dodged = new Set();
-    while (Date.now() - t0 < 110000) {
+    while (nmClock.tick() < 110000) {
       const rd = await read(page, since), s = rd.s;
       for (const x of rd.e) {
         since = x.i;
@@ -399,7 +524,78 @@ async function nearMissAndRepair(browser, seed) {
 if (require.main !== module) { module.exports = { loadPlaywright, smallScreenChecks, nearMissAndRepair, layoutChecks, results, problems }; return; }
 
 (async () => {
+  /* ===== 0. Golden event-log hashes (Node only, no browser): phase 1 run config, zero behaviour change ===== */
+  console.log('0. Golden event-log hashes from v1.0.0 (tests/sim-golden.cjs)');
+  require('./sim-golden.cjs').runChecks(check);
+  console.log('');
+  /* ===== 0b. Phase 2 Career save model and run config (Node only, tests/career-node.cjs) ===== */
+  console.log('0b. Career save model, store failure modes and run config (tests/career-node.cjs)');
+  require('./career-node.cjs').runChecks(check);
+  console.log('');
+  /* ===== 0c. Phase 3 towns, routes and licences (Node only, tests/career3-node.cjs) ===== */
+  console.log('0c. Phase 3: unlocks, trip credit, hubs by link, class filter, traffic, contacts, yield zones, encounters, hitboxes, balance probe (tests/career3-node.cjs)');
+  require('./career3-node.cjs').runChecks(check);
+  console.log('');
+  /* ===== 0d. Phase 4 kanjo, permits and impound (Node only, tests/career4-node.cjs) ===== */
+  console.log('0d. Phase 4: plan numbers, compliant replay, offences, catch, clamp, fines, wallet floor, receipt, impound, release, permits, endorsements, no bribe, no encounter fine (tests/career4-node.cjs)');
+  require('./career4-node.cjs').runChecks(check);
+  console.log('');
+  /* ===== 0e. Phase 5 respect, Base, crew, weather and night (Node only, tests/career5-node.cjs) ===== */
+  console.log('0e. Phase 5: respect, ranks, dent and repair, gates and the 10% rule, Base parts and kits, option B, crew, rain and the first rain, wet tarmac, night and the premium, fog, floors, part effects (tests/career5-node.cjs)');
+  require('./career5-node.cjs').runChecks(check);
+
+  /* ===== 0f. Phase 6 Headlights unlock, revision 8.3 (Node only, tests/career6-node.cjs) ===== */
+  console.log('0f. Phase 6: the Headlights unlock and its one write, Night lights "Needs headlights", the day gate in front of the unchanged roll, village trip 4, the four-trip bot path, the save flag and its inference, preview trips, Classic and fares untouched (tests/career6-node.cjs)');
+  require('./career6-node.cjs').runChecks(check);
+
+  /* ===== 0h. Phase 7 Respect and pimping remainder, revision 8 (Node only, tests/career7-node.cjs). It runs here, before
+     the harness self-check 0g, because 0g must stay just before the browser launch and long synchronous Node work must
+     not run once the heartbeat has started. ===== */
+  console.log('0h. Phase 7: the Melody horn and its one write, the reasons in order, +2 Respect and option B, unequip and dent, the same event log, the Classic horn, the settings write and the low volume level, previews that write nothing, Style 0, four offences, later kits, the static gate check, the cabin art (tests/career7-node.cjs)');
+  require('./career7-node.cjs').runChecks(check);
+  console.log('');
+
+  /* ===== 0i. Phase 8 rural lanes, revision 8.1 (Node only, tests/career8-node.cjs). Like 0h it runs before the harness
+     self-check 0g, which must stay just before the browser launch. ===== */
+  console.log('0i. Phase 8: lane tags and the frozen lane table, Classic and the 4-lane table equal to lanes: null, the open-lane guarantee at n - 1, narrowings and the warning, the wait on the verge with no forced merge, the widening, booms on fewer lanes, yield zones off every narrowing window, traffic in the ending lane, the replay, the hitboxes, the copy (tests/career8-node.cjs)');
+  require('./career8-node.cjs').runChecks(check);
+  /* ===== 0j. Phase 9 tuk tuk nitro and overlap, revision 8.2 (Node only, tests/career9-node.cjs). Like 0h and 0i it runs
+     before the harness self-check 0g, which must stay just before the browser launch. ===== */
+  console.log('0j. Phase 9: version and older saves, Classic and the goldens, 0 charges equal to overlap: null, a tuk tuk with no Nitro boost equal to today, the frozen overlap table, tuk tuk nitro and its card, the Overlap card, the two end paths, nothing hits or pays over 200 trips, no merge into a cyclist, retarget, extension and pocket hold, checkpoints at the night floor, the blocked places, kanjo, the replay, the code checks, the copy (tests/career9-node.cjs)');
+  require('./career9-node.cjs').runChecks(check);
+  console.log('');
+
+  /* ===== 0j. Test mode (Node only, tests/testmode-node.cjs). Like 0h and 0i it runs before the harness self-check 0g. ===== */
+  console.log('0j. Test mode: off by default, every key under the test prefix and the real save, backup, Classic best and mute untouched, everything built owned in the test save, an older test save topped up, the reset (tests/testmode-node.cjs)');
+  require('./testmode-node.cjs').runChecks(check);
+
+  /* ===== 0k. Revision 8.4 Respect gating, phase R1 (Node only, tests/respect1-node.cjs). Like 0h to 0j it runs before the
+     harness self-check 0g. ===== */
+  console.log('0k. Revision 8.4 R1: the 8-tier ladder, the play table, the meter with play and carried, the gate of every part tier, kit and overlap tier, cash alone never unlocks, the order of locked reasons, the old-save credit on a corpus of old saves, the dent, permits and crew, nothing bought earns or spends, option B, the untouched files, the test-mode slot (tests/respect1-node.cjs)');
+  require('./respect1-node.cjs').runChecks(check);
+  /* ===== 0l. Revision 8.4 Respect gating, phase R2 (Node only, tests/respect2-node.cjs). The pure award function
+     D.playAward (each row and every cap), the bank-time award inside P.bankRun's one write, lifetime counters, the
+     AC-13 and AC-14 invariants. Browser section 17 covers the HUD chip and the result rows. ===== */
+  console.log('0l. Revision 8.4 R2: the play-award function and every cap, the bank-time award in one write, respect.play and respect.by in place, lifetime stats.horns/boosts/cleared/pulloffs, autopilot and quit rules, AC-13 and AC-14 (tests/respect2-node.cjs)');
+  require('./respect2-node.cjs').runChecks(check);
+  /* ===== 0m. Revision 8.4 Respect gating, phase R3 (Node only, tests/respect3-node.cjs). The locked-card wording of
+     spec 7.3 (part/kit/overlap and route/vehicle), the tier tag on unlocked cards, the one test-mode Respect bypass
+     (AC-15), the version bump to 1.9.0 with the ?v=1.9.0 cache-busting query, and the Banja string set (AC-18). Browser
+     section 18 covers the Depot DOM at 320x568, 360x640, 844x390 and 390x844. ===== */
+  console.log('0m. Revision 8.4 R3: Depot locked-card wording (spec 7.3), tier tags, test-mode Respect bypass (AC-15), version 1.9.0 and ?v=1.9.0 cache-busting, Banja string set (AC-18) (tests/respect3-node.cjs)');
+  require('./respect3-node.cjs').runChecks(check);
+  /* ===== 0n. Playtest fixes 1 to 3 (Node only, tests/fixes13-node.cjs): the overlap refund (AC-7), the 7.5 s hold replayed
+     and capped with a 333-case guard (AC-9), the strings (AC-10 to AC-12), the horn status and banner code paths, Classic
+     and the goldens untouched. Browser section 19 covers the screen. ===== */
+  console.log('0n. Playtest fixes 1 to 3: overlap refund within 0.5 s (AC-7), the 7.5 s hold replayed and capped, 333-case guard (AC-9), Banja 8.1, 9.1, 9.2 (AC-10 to AC-12), HORN READY! clear and banner code paths, Classic and goldens untouched (tests/fixes13-node.cjs)');
+  require('./fixes13-node.cjs').runChecks(check);
+  console.log('');
+
   const { pw, from } = loadPlaywright();
+  startHeartbeat();
+  console.log('0g. Harness: the running-time clock (freezes are taken from heartbeat gaps only; a slow operation keeps its cost; page calls are made once)');
+  await harnessChecks();
+  console.log('');
   /* the throttling flags only stop headless Chrome from slowing requestAnimationFrame on a page it thinks is in the background */
   const launchOpts = { headless: !process.env.HEADED, args: ['--autoplay-policy=user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] };
   let browser, browserName;
@@ -831,8 +1027,8 @@ if (require.main !== module) { module.exports = { loadPlaywright, smallScreenChe
     const pa = mkPopupAudit();
     let since = 0, peak = 0, shotPop = false, demoFonts = null, last = first;
     const dEv = [], states = new Set();
-    const tEnd = Date.now() + 40000;
-    while (Date.now() < tEnd) {
+    const demoClock = activeClock();
+    while (demoClock.tick() < 40000) {
       const r = await read(page, since); last = r.s;
       for (const x of r.e) { dEv.push(x); since = x.i; }
       peak = Math.max(peak, last.audio.level); states.add(last.audio.state);
@@ -897,6 +1093,56 @@ if (require.main !== module) { module.exports = { loadPlaywright, smallScreenChe
     check('demo', 'gameplay recording saved', /gameplay-demo\.mp4/.test(videoNote), videoNote);
   }
 
+  /* ===== 9. Phase 2 Career in the browser: Depot, Base, bank, purchase, failure modes (tests/career-browser.cjs) ===== */
+  console.log('\n9. Career: Depot, Base, bank on crash and terminus, purchase, storage failure modes, stale tab, autopilot');
+  await require('./career-browser.cjs').run(browser, { check, watch, snap, waitFor, drive, keySteer, fontAudit, fontsReady, sleep, activeClock, URL, OUT });
+
+  /* ===== 10. Phase 3 in the browser: Map and route card layout, class lines, licence, arrival, combo cap, flags, zones ===== */
+  console.log('\n10. Phase 3: Map tab, route card, licence purchase, hub arrival, Career combo cap, preview flags, yield zones (tests/career3-browser.cjs)');
+  await require('./career3-browser.cjs').run(browser, { check, watch, snap, waitFor, drive, keySteer, fontAudit, fontsReady, sleep, activeClock, URL, OUT });
+
+  /* ===== 11. Phase 4 in the browser: kanjo line and toggles, Permits, impound, receipt, inspections, a real catch ===== */
+  console.log('\n11. Phase 4: risk toggles, Permits tab, Base impound and release, receipt, Papers in order, the overload pair, a real catch, the boom, the village loop (tests/career4-browser.cjs)');
+  await require('./career4-browser.cjs').run(browser, { check, watch, snap, waitFor, drive, keySteer, fontAudit, fontsReady, sleep, activeClock, URL, OUT });
+
+  /* ===== 12. Phase 5 in the browser: Crew and Respect, Base parts and kits, gates, conditions on the card and in the run ===== */
+  console.log('\n12. Phase 5: Crew tab and respect, Base parts and kits, gates, route card conditions, first rain, rain, night and fog trips, layouts (tests/career5-browser.cjs)');
+  await require('./career5-browser.cjs').run(browser, { check, watch, snap, waitFor, drive, keySteer, fontAudit, fontsReady, sleep, activeClock, URL, OUT });
+
+  /* ===== 13. Phase 6 in the browser: the Headlights card, the padlock row, the purchase, gated and preview trips ===== */
+  console.log('\n13. Phase 6: Headlights card states, Night lights lock, the padlock row on the Trip tab and the Map at four sizes, the purchase by real clicks, day-only real trips, preview trips, older saves (tests/career6-browser.cjs)');
+  await require('./career6-browser.cjs').run(browser, { check, watch, snap, waitFor, drive, keySteer, fontAudit, fontsReady, sleep, activeClock, URL, OUT });
+
+  /* ===== 14. Phase 7 in the browser: the Melody horn, the kit preview, the Settings sheet ===== */
+  console.log('\n14. Phase 7: the Melody horn card and purchase by real clicks, the cabin view and sound previews on an owned, a not owned and an impounded van, the Settings sheet from the Crew tab and the pause sheet, low volume, reduced flash, layouts at four sizes (tests/career7-browser.cjs)');
+  await require('./career7-browser.cjs').run(browser, { check, watch, snap, waitFor, drive, keySteer, fontAudit, fontsReady, sleep, activeClock, URL, OUT });
+
+  /* ===== 15. Phase 8 in the browser: the 3-lane road, the pinch art, the signs and chevrons, the copy, the replay ===== */
+  console.log('\n15. Phase 8: the 3-lane rural road and the pinch art at four sizes by day and at night, the banner, chips and screen-reader lines, the kerb and the move off the verge by real keys, Classic and town still four lanes, the replay in the browser, the feel-check shots (tests/career8-browser.cjs)');
+  await require('./career8-browser.cjs').run(browser, { check, watch, snap, waitFor, drive, keySteer, fontAudit, fontsReady, sleep, activeClock, URL, OUT });
+  console.log('\n16. Phase 9: lane O, the centre line, the oncoming traffic, the arrow and the bar at four sizes by day and at night, reduced flash, the keys and the tuk tuk labels, the Base cards and the tight views, the replay in the browser, the feel-check shots (tests/career9-browser.cjs)');
+  await require('./career9-browser.cjs').run(browser, { check, watch, snap, waitFor, drive, keySteer, fontAudit, fontsReady, sleep, activeClock, URL, OUT });
+
+  /* ===== 16. Test mode in the browser: the tag, the isolated save, the unlocks in the Depot, the reset ===== */
+  console.log('\n16. Test mode: no tag and real keys without the flag; with ?testmode=1 the tag at three sizes clear of the controls, the Depot showing the unlocks, a Classic run and a purchase writing only test keys, the reset (tests/testmode-browser.cjs)');
+  await require('./testmode-browser.cjs').run(browser, { check, watch, snap, waitFor, drive, keySteer, fontAudit, fontsReady, sleep, activeClock, URL, OUT });
+
+  /* ===== 17. Revision 8.4 R2 in the browser: the HUD Respect chip, four sizes, Career only; the result-screen rows. ===== */
+  console.log('\n17. Revision 8.4 R2: the HUD Respect chip on a Career trip at 320x568, 360x640, 844x390 and 390x844, hidden in Classic and preview and autopilot; the result-screen Respect DOM is present; 14 px minimum text (tests/respect2-browser.cjs)');
+  await require('./respect2-browser.cjs').run(browser, { check, watch, snap, waitFor, drive, keySteer, fontAudit, fontsReady, sleep, activeClock, URL, OUT });
+
+  /* ===== 18. Revision 8.4 R3 in the browser: Depot locked-card wording of spec 7.3 (part/kit/overlap and route/vehicle),
+     tier tags on unlocked cards, test-mode gate bypass with the "Legend ya Mtaa (test)" tag, Crew tab Play row and
+     ladder at 320x568, 360x640, 844x390 and 390x844. 14 px minimum text, no typographic dashes. ===== */
+  console.log('\n18. Revision 8.4 R3: Depot locked-card wording (spec 7.3), tier tags, Crew tab Play row and ladder, test-mode Respect bypass at 320x568, 360x640, 844x390 and 390x844, 14 px minimum text (tests/respect3-browser.cjs)');
+  await require('./respect3-browser.cjs').run(browser, { check, watch, snap, waitFor, drive, keySteer, fontAudit, fontsReady, sleep, activeClock, URL, OUT });
+
+  /* ===== 19. Playtest fixes 1 to 3 in the browser, on the fake clock: the narrowing warning hold, priority, KEEP LEFT and
+     the phone plate at four sizes; KEEP LEFT across pause, merge, lane opens, trip end and the next trip; the WAIT label
+     clear of the buttons; the COMPLIANT chip clear of the fare; HORN READY! cleared on every vehicle; "None left". ===== */
+  console.log('\n19. Playtest fixes 1 to 3: the narrowing warning (hold, priority, KEEP LEFT, phone plate) at 390x844, 320x568, 844x390 and 1280x720, KEEP LEFT lifecycle, WAIT label, COMPLIANT chip, HORN READY!, None left (tests/fixes13-browser.cjs)');
+  await require('./fixes13-browser.cjs').run(browser, { check, watch, snap, waitFor, drive, keySteer, fontAudit, fontsReady, sleep, activeClock, URL, OUT });
+
   /* ===== 8. Contact sheet ===== */
   {
     const shots = fs.readdirSync(SHOTS).filter((f) => /^\d\d-.*\.png$/.test(f)).sort();
@@ -926,8 +1172,9 @@ if (require.main !== module) { module.exports = { loadPlaywright, smallScreenChe
   const failed = results.filter((r) => !r.ok);
   fs.writeFileSync(path.join(OUT, 'test-report.json'), JSON.stringify({
     generated: new Date().toISOString(), browser: browserName, url: URL,
-    passed: results.length - failed.length, failed: failed.length, total: results.length, notes, results
+    passed: results.length - failed.length, failed: failed.length, total: results.length, notes, stalls, results
   }, null, 2));
+  console.log('\nMachine freezes seen by the harness heartbeat: ' + stalls.count + ' (' + Math.round(stalls.ms / 1000) + ' s in all, longest ' + Math.round(stalls.longest / 1000) + ' s). That time was taken off every wait budget; no call was retried.');
   console.log('\n' + (results.length - failed.length) + '/' + results.length + ' checks passed. Reports: out/test-report.json, out/console-errors.json');
   if (failed.length) { console.log('FAILED:\n' + failed.map((f) => ' - [' + f.group + '] ' + f.name + ' ' + f.detail).join('\n')); process.exit(1); }
 })().catch((e) => { console.error('TEST RUN CRASHED:', e); process.exit(3); });

@@ -7,6 +7,7 @@
   var ctx = null, master, musicBus, sfxBus, comp, analyser, delay, delayGain, noiseBuf, bassDuck;
   var timer = null, nextT = 0, step = 0;
   var scratch = null;
+  var surface = '';   /* Career road surface: 'm' murram, 't' tarmac, '' Classic and menus (nothing added) */
 
   var A = MR.Audio = {
     created: false,
@@ -177,7 +178,73 @@
     if (pat[st] >= 0) bass(t, ROOTS[bar] + 12 + pat[st], 60 / A.bpm() / 4 * (pat[st] === 0 ? 1.6 : 0.9));
     if (I >= 1 && LEAD[bar][st] !== undefined) pluck(t, LEAD[bar][st], 0.16);
     if (I >= 2 && (st === 2 || st === 10)) stab(t, CHORDS[bar], 0.1);
+    if (surface === 'm') rumble(t, st);
+    if (rainOn) rainTick(t, st);
   }
+  /* phase 5: a soft rain hiss on a Career rain trip, quiet filtered noise through the sfx bus (mute silences it) */
+  var rainOn = false;
+  function rainTick(t, st) {
+    var g = ctx.createGain(); g.connect(sfxBus);
+    var f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 3200 + Math.random() * 1500; f.connect(g);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.022, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+    noise(t, 0.26, f);
+  }
+  A.setRain = function (on) { rainOn = !!on; A.rain = rainOn; };
+  A.rain = false;
+  /* phase 5, revision 8: the hooter style kit changes the sound of the horn and nothing else, and obeys low volume */
+  var hooter = '';
+  A.setHooter = function (id) { hooter = (id === 'hoot1' || id === 'hoot2') ? id : ''; A.hooter = hooter; };
+  A.hooter = ''; A.lowVolumeStyle = false;
+  /* Phase 7: every hooter style (and any later sound kit sound) takes its level from here, so the low volume setting
+     reaches all of them from the first tier. The plain horn, Classic's included, never reads it. lastStyle records the
+     last styled sound asked for, with the level it was given (read only, for the test API). */
+  A.LOW_VOLUME = 0.5;
+  A.styleLevel = function () { return A.lowVolumeStyle ? A.LOW_VOLUME : 1; };
+  A.lastStyle = null; A.styleCount = 0;
+  /* hoot1, the two-tone hooter: two notes a third apart, alternating (phase 5, unchanged notes and levels).
+     hoot2, the Melody horn: an original six-note air-horn run, up a pentatonic step and back. Not a tune from anywhere. */
+  var MELODY = [[0, 0.13, 67], [0.15, 0.13, 72], [0.30, 0.13, 74], [0.45, 0.13, 79], [0.60, 0.13, 74], [0.75, 0.34, 72]];
+  function styled(id, t) {
+    var lv = A.styleLevel(), i, g, f;
+    if (id === 'hoot2') {
+      for (i = 0; i < MELODY.length; i++) {
+        var m = MELODY[i];
+        g = ctx.createGain(); f = ctx.createBiquadFilter();
+        f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = 0.8; f.connect(g); g.connect(sfxBus);
+        env(g, t + m[0], 0.01, 0.4 * lv, m[1], 0.04);
+        osc('square', mtof(m[2]), t + m[0], t + m[0] + m[1] + 0.06, f, 0);
+        osc('sawtooth', mtof(m[2] - 12), t + m[0], t + m[0] + m[1] + 0.06, f, 5);
+      }
+      return;
+    }
+    for (i = 0; i < 4; i++) {
+      g = ctx.createGain(); f = ctx.createBiquadFilter();
+      f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 0.8; f.connect(g); g.connect(sfxBus);
+      env(g, t + i * 0.16, 0.01, 0.42 * lv, 0.13, 0.03);
+      osc('square', i % 2 ? 523 : 415, t + i * 0.16, t + i * 0.16 + 0.17, f, 0);
+    }
+  }
+  function playStyle(id) {
+    A.styleCount++;
+    A.lastStyle = { id: id, level: A.styleLevel(), n: A.styleCount, low: !!A.lowVolumeStyle };
+    sfx(function (t) { styled(id, t); });
+  }
+
+  /* soft gravel rumble on murram: quiet filtered-noise ticks plus a low bed, through the sfx bus (so mute silences it) */
+  function rumble(t, st) {
+    var g = ctx.createGain(); g.connect(sfxBus);
+    var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 500 + Math.random() * 500; f.Q.value = 0.7; f.connect(g);
+    g.gain.setValueAtTime(0.018 + Math.random() * 0.03, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    noise(t, 0.07, f);
+    if (st % 4 === 0) {
+      var g2 = ctx.createGain(); g2.connect(sfxBus);
+      var f2 = ctx.createBiquadFilter(); f2.type = 'lowpass'; f2.frequency.value = 170; f2.connect(g2);
+      g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.06, t + 0.03); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+      noise(t, 0.22, f2);
+    }
+  }
+  A.setSurface = function (ch) { surface = (ch === 'm' || ch === 't') ? ch : ''; A.surface = surface; };
+  A.surface = '';
 
   A.bpm = function () { return 104 + Math.min(A.intensity, 6) * 4; };
 
@@ -258,6 +325,8 @@
     },
     hornShort: function () { sfx(function (t) { tone('square', 392, 392, t, 0.12, 0.2); tone('square', 494, 494, t, 0.12, 0.16); }); },
     horn: function () {
+      /* a fitted hooter style replaces the sound of the horn and nothing else; '' is the plain horn below, unchanged */
+      if (hooter) { playStyle(hooter); return; }
       sfx(function (t) {
         /* musical matatu horn: pa pa paaa */
         var seq = [[0, 0.11, 64], [0.14, 0.11, 67], [0.28, 0.5, 71]];
@@ -282,6 +351,16 @@
         tone('sine', 110, 40, t + 0.76, 0.8, 0.6);
       });
     },
+    yieldWarn: function () { sfx(function (t) { tone('triangle', 740, 740, t, 0.09, 0.11); tone('triangle', 587, 587, t + 0.11, 0.13, 0.11); }); },
+    hornOff: function () { sfx(function (t) { tone('sine', 300, 230, t, 0.07, 0.1); }); },
+    /* phase 7: the Base preview of a hooter style, before any purchase: that style once, at the low volume level if set.
+       It does not change the fitted hooter. Anything that is not a hooter style plays nothing. */
+    /* phase 9 (revision 8.2): overlap. A low whoosh out to the strip; the merge chime, two notes (the scheduled warning,
+       or the start of an emergency glide); a short tick when the merge arrow moves */
+    overlap: function () { sfx(function (t) { burst(t, 0.22, 0.28, 'bandpass', 500, 1.2); tone('triangle', 330, 494, t, 0.18, 0.18); }); },
+    mergeChime: function () { sfx(function (t) { tone('sine', 880, 880, t, 0.12, 0.2); tone('sine', 660, 660, t + 0.14, 0.18, 0.2); }); },
+    mergeTick: function () { sfx(function (t) { tone('square', 1200, 1200, t, 0.03, 0.08); }); },
+    kitPreview: function (id) { if (id === 'hoot1' || id === 'hoot2') playStyle(id); },
     ready: function () { sfx(function (t) { tone('square', 523, 523, t, 0.06, 0.14); tone('square', 784, 784, t + 0.07, 0.1, 0.14); }); }
   };
   /* tag each effect with its name so A.fired counts what really got scheduled */
