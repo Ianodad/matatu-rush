@@ -50,3 +50,7 @@ One added line: `career/index.html` gets `<meta name="matatu-store-ns" content="
 ## What this does not do (open)
 
 Career's own Classic mode inside `/career/` is the v1.0.0 Classic plus Career. It does not have Ian's Top 5 board, Firebase online board, Overlap/Shift power or the faster ramp. Folding those into Career (one build, one Classic) is the real code merge of the 30 hunks above, estimated 1.5 to 2.5 days in the 23 Nov audit, and needs Ian's call on the two Overlap designs.
+
+## Publication check (Codex review r1)
+
+Codex r1 flagged absolute box paths (`/home/box/...`) in imported Career files. All of them except one already exist in the public live repo at af5012f (root NOTES.md, README.md, SKILL-POLISH.md, SKILLS-USED.md, tests/run-tests.cjs, out/codex-round3.log, out/codex-round3-qa/test-run.log and the README inside out/matatu-rush.zip; the two out/ logs are byte identical). The one new instance, `career/EVAL-FIXES-1-3.md` line 39, now says `codex exec` without the path. No `/Users/` path, key, token or private key is in `career/`.

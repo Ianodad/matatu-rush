@@ -36,7 +36,7 @@ Every AC needs evidence (file:line, log path, JSON, or screenshot). Claims are l
 - AC-18 Scope: only js/, css/, index.html, tests/, EVAL-FIXES-1-3.md, .build-logs/ and the evidence folder change. No edits to sim/design.cjs or sim/econ-sim.cjs. No new dependency, no install, no network. GAME-SYSTEM.md is not changed (any spec note goes in the report as a proposal).
 - AC-19 No typographic dashes (em or en) in any new player-facing string or in the report. 14 px minimum text rule kept.
 - AC-20 0 console errors and 0 page errors in the playtest re-run and the suite.
-- AC-21 Independent review: Codex (`/home/box/.local/bin/codex exec -m gpt-6.1-sol -s read-only`) or, if Codex is at its limit, a fresh Claude Sonnet session; never the writer; reviewer never fixes. Loop until PASS. (Run by Fundi after the builder finishes.)
+- AC-21 Independent review: Codex (`codex exec -m gpt-6.1-sol -s read-only`) or, if Codex is at its limit, a fresh Claude Sonnet session; never the writer; reviewer never fixes. Loop until PASS. (Run by Fundi after the builder finishes.)
 - AC-22 Local commit only after PASS. No push, no deploy, no remote, nothing on ianodad.github.io/matatu-rush.
 
 ## SELF-EVAL (builder fills)
