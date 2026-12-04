@@ -1,7 +1,7 @@
 # Evaluation of Matatu Rush build, phase 1
 
 Date: 11 November 2026, afternoon, Africa/Nairobi (UTC+3).
-Workspace: `/workspace/matatu-rush-build` only. Specification: GAME-SYSTEM revision 7.2.
+Workspace: `[box]/matatu-rush-build` only. Specification: GAME-SYSTEM revision 7.2.
 No push, deploy, post or paid spend is authorised.
 
 ## Must-Pass
@@ -13,7 +13,7 @@ Any fail is a reject. Score 10/10 to pass.
 3. The autopilot uses the same reveal distance as the renderer.
 4. Golden event-log hashes for several seeds were recorded from current behaviour before the change, and they still match after the change, including with traffic mix 0 and no zones, and with revision 6 hooks at neutral values.
 5. `node tests/run-tests.cjs` passes, including all 138 existing checks.
-6. Source edits stay in `js/game.js` plus tests. No visible Classic change. No writes to `/workspace/fable-game` or `/workspace/matatu-rush-plan`.
+6. Source edits stay in `js/game.js` plus tests. No visible Classic change. No writes to `[box]/fable-game` or `[box]/matatu-rush-plan`.
 7. No typographic en or em dashes in edited files.
 8. No remote, push, deploy, post or paid spend. A local commit is made only after an independent Codex PASS.
 9. Buni QC items 1 to 7 were already PASS in the inherited first-pass and were not reopened in this phase.
@@ -35,7 +35,7 @@ Threshold: 10/10.
 | 3 | Autopilot uses the renderer's reveal distance | PASS | One rule, `g.isRevealed(e)`: unlit objects (potholes, cyclists) use `g.revealU`, lit ones `g.revealL`. `laneThreat` and `laneReward` skip anything not revealed. At the day distance (14 = spawn distance) nothing is hidden, which is what `render.js` draws today. A 7-unit night changes the autopilot's run (check 13b). Note: `render.js` is out of scope for phase 1; it must call the same `g.isRevealed` when night and fog are drawn (phase 5). |
 | 4 | Golden hashes recorded before the change and still match, incl. traffic mix 0 / no zones and revision 6 neutral | PASS | Recorded with `node tests/sim-golden.cjs --record c5e0764` from `git show c5e0764:js/game.js` (sha256 `da6c2a86...` = the untouched working file) before `js/game.js` was edited. The raw record is in `.build-logs/phase-1-golden-record-c5e0764.json`. All 14 scenarios match under 9 neutral configs. |
 | 5 | `node tests/run-tests.cjs` passes, incl. all 138 existing checks | PASS | 161/161, exit 0 = 138 existing (untouched) + 23 new golden checks. Final run on frozen file hashes; log and report in `.build-logs/phase-1-run-tests.log` and `.build-logs/phase-1-test-report.json`. |
-| 6 | Source edits only in `js/game.js` plus tests; no visible Classic change; no writes to the two other workspaces | PASS | `git status`: `js/game.js`, `tests/run-tests.cjs` (5 added lines that call the new section 0, no existing check touched), new `tests/sim-golden.cjs`, this file. The suite regenerates `out/`; those tracked artifacts were restored to HEAD after the run. The snapshot, event log and `g.stats` are unchanged in Classic (`endReason` only appears with its hook on). `/workspace/fable-game` and `/workspace/matatu-rush-plan` were only read. |
+| 6 | Source edits only in `js/game.js` plus tests; no visible Classic change; no writes to the two other workspaces | PASS | `git status`: `js/game.js`, `tests/run-tests.cjs` (5 added lines that call the new section 0, no existing check touched), new `tests/sim-golden.cjs`, this file. The suite regenerates `out/`; those tracked artifacts were restored to HEAD after the run. The snapshot, event log and `g.stats` are unchanged in Classic (`endReason` only appears with its hook on). `[box]/fable-game` and `[box]/matatu-rush-plan` were only read. |
 | 7 | No en or em dashes in edited files | PASS | grep for U+2013 and U+2014 over `js/game.js`, `tests/sim-golden.cjs`, `tests/run-tests.cjs` and this file: none. The suite's own static dash scan also passes. |
 | 8 | No remote, push, deploy, post or paid spend; commit only after Codex PASS | PASS | Nothing committed, no remote added, nothing pushed or posted, no spend. The tree is left ready for the coordinator's commit after review. |
 | 9 | Buni QC 1 to 7 not reopened | PASS | No art, CSS, HTML, render or main changes. The layout, text and popup checks in the suite still pass. |

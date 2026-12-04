@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Matatu Rush: phase 8 Career checks in Node (no browser). Revision 8.1, rural lane counts:
-   /workspace/matatu-rush-plan/REV8-1-LANES.md sections 3 to 6 under the written rules of fix loop 1, and every row of
+   [box]/matatu-rush-plan/REV8-1-LANES.md sections 3 to 6 under the written rules of fix loop 1, and every row of
    the test table in its section 8 that Node can see (the road art, the signs, the banners and the browser replay are
    in tests/career8-browser.cjs):
      version and scope, older saves; Classic and the goldens, a neutral config, a 4-lane table equal to lanes: null;
@@ -525,7 +525,8 @@ function runChecks(check) {
     const ovSets = (game.match(/g\.lane = ov\.O;/g) || []).length === 1 && (game.match(/g\.lane = ov\.target;/g) || []).length === 1;
     const ls = game.slice(game.indexOf('function laneStep()'), game.indexOf('---------- revision 8.2: overlap (REV8-2'));
     const guard = /if \(!mergeBusy\(ml\)\) \{[\s\S]{0,80}g\.lane = ml;/.test(ls);
-    const harness = fs.existsSync('/workspace/matatu-rush-plan/sim/harness.cjs') ? fs.readFileSync('/workspace/matatu-rush-plan/sim/harness.cjs', 'utf8') : null;
+    const harnessFile = process.env.MR_PLAN_HARNESS || path.join(__dirname, '../sim/harness.cjs');
+    const harness = fs.existsSync(harnessFile) ? fs.readFileSync(harnessFile, 'utf8') : null;
     check(G, 'code check: js/game.js assigns the player\'s lane in exactly three Phase 8 places (the reset, the player\'s own input, and the move off the verge) plus the two named overlap paths of phase 9 (the move out to lane O and the settle in the merge target), the move is inside "if (!mergeBusy(ml))" and nowhere else in the narrowing code, and there is no forced-merge fallback (no "past" or "forced" branch that merges while busy)' + (harness ? '; the plan harness has the same single guarded path' : ''),
       sets.length === 5 && ovSets && guard && (ls.match(/g\.lane = /g) || []).length === 1 && !/forced/i.test(game) && !/\|\| past/.test(game) &&
       (!harness || (!/forcedMerge|\|\| past/.test(harness) && /if \(!busy\) \{ LS\.autoMerge\+\+; g\.lane = ml;/.test(harness) && (harness.match(/g\.lane = /g) || []).length === 2 && (harness.match(/g\.lane = S\.O;/g) || []).length === 1)), { sets, guard });   /* phase 9 edit: plus the overlap move out (g.lane = S.O) */

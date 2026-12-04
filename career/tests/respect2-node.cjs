@@ -4,7 +4,7 @@
    invariants (nothing bought earns or spends; using nitro or overlap earns the Boosts row only; the fare, option B
    factor and trip bonus never see play or carried).
 
-   The expected tables are typed from /workspace/matatu-rush-plan/REV8-4-RESPECT.md sections 3.1 and 9 and the .build-logs
+   The expected tables are typed from [box]/matatu-rush-plan/REV8-4-RESPECT.md sections 3.1 and 9 and the .build-logs
    plan for R2, not read from the build.
 
    Run alone:  node tests/respect2-node.cjs        (also run as section 0l of node tests/run-tests.cjs) */

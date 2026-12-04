@@ -5,7 +5,7 @@
    of locked reasons, the old-save credit on a corpus of old saves, the dent, no gate on permits and crew, nothing bought
    earns or spends, option B untouched, the files R1 must not touch, the test-mode slot.
 
-   The expected tables below are typed from /workspace/matatu-rush-plan/REV8-4-RESPECT.md sections 4.2, 5.2 to 5.6 and
+   The expected tables below are typed from [box]/matatu-rush-plan/REV8-4-RESPECT.md sections 4.2, 5.2 to 5.6 and
    the worked example of section 6, not read from the build. Nothing outside this repo is read or written.
 
    Run alone:  node tests/respect1-node.cjs        (also run as section 0k of node tests/run-tests.cjs) */

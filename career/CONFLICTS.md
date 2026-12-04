@@ -54,3 +54,10 @@ Career's own Classic mode inside `/career/` is the v1.0.0 Classic plus Career. I
 ## Publication check (Codex review r1)
 
 Codex r1 flagged absolute box paths (`/home/box/...`) in imported Career files. All of them except one already exist in the public live repo at af5012f (root NOTES.md, README.md, SKILL-POLISH.md, SKILLS-USED.md, tests/run-tests.cjs, out/codex-round3.log, out/codex-round3-qa/test-run.log and the README inside out/matatu-rush.zip; the two out/ logs are byte identical). The one new instance, `career/EVAL-FIXES-1-3.md` line 39, now says `codex exec` without the path. No `/Users/` path, key, token or private key is in `career/`.
+
+That r1 note covered `/home/box/...` only. A later Codex check found absolute build box workspace paths in 45 imported Career files that are NOT in the public repo. Branch `career-clean` (4 Dec 2026, local only) cleans them up:
+
+- `career/out/` (437 build and test artifacts) and `career/.build-logs/` (6 build briefs and scratch files) are no longer tracked. They were moved, not deleted, to `career/_local/out/` and `career/_local/build-logs/` on Ian's Mac. `career/.gitignore` now ignores `/_local/`, `/out/` and `/sim/out/`, so a later test or sim run does not add them back.
+- Tests and the sim harness no longer fall back to a box workspace path. Each reads its env var first (`MR_PLAN_DESIGN`, `MR_PLAN_HARNESS`, `MR_PLAN_SIM`, `MR_GAME_DIR`, `MR_V1_DIR`), then a path inside this tree (`sim/design.cjs`, `sim/harness.cjs`, `sim/`, the Career build). With no v1.0.0 tree the harness skips its v1.0.0 comparison instead of crashing.
+- In docs, comments and the six `sim/out-rev*/result.json` `gameDir` fields (metadata only; econ-sim never reads it back), the box workspace prefix is now `[box]/`, meaning "on the build box, not in this repo".
+- Left as is: the root files of the live game (`BRIEF.md`, `README.md`, `SELF-EVAL.md`, `out/`) still hold the box workspace path of the v1.0.0 game, and those were already public on `origin/master`. The `/home/box/...` lines listed above are unchanged.

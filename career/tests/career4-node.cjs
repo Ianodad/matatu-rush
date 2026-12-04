@@ -7,7 +7,7 @@
    minibus and bus as non-playable reference rows (D.LADDER_LATER) that are never sold or started.
 
    The plan numbers are compared with the planning data itself (read only):
-   /workspace/matatu-rush-plan/sim/design.cjs (override with MR_PLAN_DESIGN). Nothing outside this repo is written.
+   sim/design.cjs in this tree (override with MR_PLAN_DESIGN). Nothing outside this repo is written.
 
    Run alone:  node tests/career4-node.cjs        (also run as section 0d of node tests/run-tests.cjs) */
 'use strict';
@@ -19,7 +19,7 @@ const ROOT = path.join(__dirname, '..');
 const FILES = ['js/core.js', 'js/game.js', 'js/data.js', 'js/progress.js'];
 const SRC = FILES.map((f) => [f, fs.readFileSync(path.join(ROOT, f), 'utf8')]);
 const KEY = 'matatuRush.save', BAK = 'matatuRush.save.bak';
-const DESIGN = process.env.MR_PLAN_DESIGN || '/workspace/matatu-rush-plan/sim/design.cjs';
+const DESIGN = process.env.MR_PLAN_DESIGN || path.join(__dirname, '../sim/design.cjs');
 const ROUTES = ['h1a', 'h1b', 'x12', 'h2a', 'h2b', 'x23', 'h3a', 'h3b'];
 const OFF = ['overload', 'offstage', 'pirate', 'oversize'];
 

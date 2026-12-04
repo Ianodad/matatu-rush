@@ -1,7 +1,7 @@
 # Evaluation of Matatu Rush build, phase 2
 
 Date: 11 November 2026, afternoon, Africa/Nairobi (UTC+3).
-Workspace: `/workspace/matatu-rush-build` only. Specification: GAME-SYSTEM revision 7.2, BUILD-PLAN.md phase 2.
+Workspace: `[box]/matatu-rush-build` only. Specification: GAME-SYSTEM revision 7.2, BUILD-PLAN.md phase 2.
 No push, deploy, post or paid spend is authorised.
 
 ## Must-Pass
@@ -17,7 +17,7 @@ Any fail is a reject. Score 12/12 to pass.
 7. A tab that has fallen behind (stored `rev` is not the `rev` this tab last loaded or wrote) does not write, shows "Career was changed in another tab. Reload to continue.", and treats Career as read-only until reload. Autopilot never writes Career progress (guarded twice). Classic Rush never writes the Career save.
 8. Depot (and Base) layout is checked at the four sizes already used by the suite: 320x568, 844x390, 390x844 and 1280x720. Visible text is at least 14 px. No typographic en or em dashes in source, UI copy or new files. Nothing on the Depot screen runs the simulation.
 9. Tests: `node tests/run-tests.cjs` still passes, including all 138 existing checks and the 23 phase 1 golden checks (default Classic hashes unchanged). New checks cover the acceptance criteria above (bank on crash and terminus, purchase, reload, corrupt and backup, newer-version, storage throwing with Career, mid-session failed write, stale second tab, autopilot writes nothing, Depot layout at the four sizes, Classic best and mute untouched with working storage). Tuk tuk and shared car art exist in `js/art.js`.
-10. Source stays in the phase 2 file list: new `js/data.js`, new `js/progress.js`, `js/core.js` (`MR.store` only, plus the version bump), `js/main.js`, `index.html`, `css/style.css`, tuk tuk and car in `js/art.js`, plus tests and this EVAL. Do not write to `/workspace/fable-game` or `/workspace/matatu-rush-plan`. Do not start phase 3 (no hub map, no licences beyond h1a, no MPV or van, no traffic-by-area or yield-zone rules).
+10. Source stays in the phase 2 file list: new `js/data.js`, new `js/progress.js`, `js/core.js` (`MR.store` only, plus the version bump), `js/main.js`, `index.html`, `css/style.css`, tuk tuk and car in `js/art.js`, plus tests and this EVAL. Do not write to `[box]/fable-game` or `[box]/matatu-rush-plan`. Do not start phase 3 (no hub map, no licences beyond h1a, no MPV or van, no traffic-by-area or yield-zone rules).
 11. No git remote, no push, no deploy, no post, no paid spend. A local commit is made only after an independent Codex PASS. The producer does not commit and does not invent a Codex verdict.
 12. SELF-EVAL is filled: model actually used (Opus or Sonnet, not Fable 5.2), test counts, score /12, and Ship? is "phase 2 only, awaiting independent review".
 
@@ -41,7 +41,7 @@ Threshold: 12/12.
 | 7 | PASS | The real stale path is unchanged (new Node control: checkStale with live storage after another tab wrote). Every write is revision checked against the exact stored text this tab last loaded or wrote. A tab that has fallen behind writes nothing, shows "Career was changed in another tab. Reload to continue.", and offers Reload in place of Drive. A `storage` listener gives the same notice early; in this Chrome run it arrived between two file:// tabs. Autopilot: main.js never sends an autopilot run, and progress.js refuses one (browser autopilot Career trip writes no key at all). Classic never writes the save (browser check after a Classic game over). |
 | 8 | PASS | Depot Trip tab, Base tab and the buy confirm step checked at 320x568, 844x390, 390x844 and 1280x720: everything on screen, nothing clipped, no scrolling, text at least 14 px. Tick stays 0 and mode stays title while the Depot is open. Dash scan covers the new files, tests and this EVAL. |
 | 9 | PASS | Fix loop 1: `node tests/career-node.cjs` 49/49 (was 39; 10 new regressions for the two Codex must-fix items), `node tests/sim-golden.cjs` 23/23. The full suite was 245/245 before fix loop 1 and was not rerun (only js/progress.js and tests/career-node.cjs changed). `Art.drawTuk` and `Art.drawCar` in js/art.js. |
-| 10 | PASS | Changed: css/style.css, index.html, js/art.js, js/core.js (MR.store and version only), js/main.js. New: js/data.js, js/progress.js, tests/career-node.cjs, tests/career-browser.cjs, and tests/run-tests.cjs gains two section calls. js/game.js, js/render.js and js/audio.js are untouched. No hub map, no other licences, no MPV or van, no traffic by area or yield zones. Nothing written outside /workspace/matatu-rush-build except Claude's own memory notes and scratch files in /tmp. |
+| 10 | PASS | Changed: css/style.css, index.html, js/art.js, js/core.js (MR.store and version only), js/main.js. New: js/data.js, js/progress.js, tests/career-node.cjs, tests/career-browser.cjs, and tests/run-tests.cjs gains two section calls. js/game.js, js/render.js and js/audio.js are untouched. No hub map, no other licences, no MPV or van, no traffic by area or yield zones. Nothing written outside [box]/matatu-rush-build except Claude's own memory notes and scratch files in /tmp. |
 | 11 | PASS | No remote, no push, no deploy, no post, no paid spend, no commit. No Codex verdict written. |
 | 12 | PASS | This section. |
 

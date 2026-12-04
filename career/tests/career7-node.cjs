@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Matatu Rush: phase 7 Career checks in Node (no browser). Revision 8, the Respect and pimping remainder:
    the Melody horn (hoot2) on sale for the 14-seater van, the low volume and reduced flash settings, and the kit preview.
-   AC-1 to AC-9 of /workspace/matatu-rush-plan/REV8-NEXT-PHASE-PLAN.md section 6, as far as Node can see them (the screens,
+   AC-1 to AC-9 of [box]/matatu-rush-plan/REV8-NEXT-PHASE-PLAN.md section 6, as far as Node can see them (the screens,
    the real clicks and the sound in a real page are in tests/career7-browser.cjs):
      the purchase and its one write, the reasons in their existing order, never sold for the other three classes,
      +2 Respect and +0.10% nominal, option B and its worked cases, unequip and dent, the same event log with and without

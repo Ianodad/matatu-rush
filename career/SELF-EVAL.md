@@ -16,7 +16,7 @@ Medium (per EVAL.md). Local only, no accounts, no paid APIs, nothing published, 
 
 ## Must-Pass
 
-Evidence comes from `node tests/run-tests.cjs`, last run 81/81 checks passed (single run after the polish edits) on system Google Chrome 156 (headless) from `file:///workspace/fable-game/index.html`. Full results: `out/test-report.json`. Check names below are the ones in that report.
+Evidence comes from `node tests/run-tests.cjs`, last run 81/81 checks passed (single run after the polish edits) on system Google Chrome 156 (headless) from `index.html`. Full results: `out/test-report.json`. Check names below are the ones in that report.
 
 | # | Must-Pass | Result | Evidence |
 | --- | --- | --- | --- |
@@ -48,7 +48,7 @@ Yes for a prototype handoff. All 8 Must-Pass still pass on the 81-check run. Sti
 
 ```
 # play
-google-chrome file:///workspace/fable-game/index.html
+google-chrome index.html
 
 # full browser suite (about 2.5 min), exit code 0 = all pass
 node tests/run-tests.cjs

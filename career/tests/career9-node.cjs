@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Matatu Rush: phase 9 Career checks in Node (no browser). Revision 8.2, tuk tuk nitro and overlap:
-   /workspace/matatu-rush-plan/REV8-2-NITRO-OVERLAP.md sections 3, 4, 6, 7.1, 8, 10 and 11, with DECISIONS.md 8.2 Q1
+   [box]/matatu-rush-plan/REV8-2-NITRO-OVERLAP.md sections 3, 4, 6, 7.1, 8, 10 and 11, with DECISIONS.md 8.2 Q1
    (Reading 2: overlap is its own track) and Q2 (automatic pull-in, no stay-out, no fifth offence). Every row of the
    section 11 test table that Node can see (the HUD, lane O art, the oncoming traffic, the Base cards on screen and the
    browser replay are in tests/career9-browser.cjs):
@@ -25,7 +25,7 @@ const ROOT = path.join(__dirname, '..');
 const FILES = ['js/core.js', 'js/game.js', 'js/data.js', 'js/progress.js', 'js/audio.js', 'js/art.js'];
 const SRC = FILES.map((f) => [f, fs.readFileSync(path.join(ROOT, f), 'utf8')]);
 const KEY = 'matatuRush.save';
-const PLAN = '/workspace/matatu-rush-plan/sim';
+const PLAN = process.env.MR_PLAN_SIM || path.join(__dirname, '../sim');
 /* sha256 of tests/sim-golden.cjs at e59b19a (phase 6) and of js/core.js at ad3439c (Career store namespace hook, default-neutral; was db7bbee99f0e79cc1841461795ef283e219b093396329119a1ebef0d2bd028fd through f4d7d6a) */
 const GOLDEN_FILE = '0cd24cfb45bcd4b0a14459c0fb0217467178c56265e38d7eec2e8a59e8250afc';
 const CORE_FILE = 'ee20a56ccef8bbdbf551ccda29031c5a90cf7e50f6d83baeab7837434e1ac4c9';  /* fix r1: meta content "matatuRush" rejected. Was 0d695a0835a1d797f1c7a3cbea05bf63cae96b1005e64638c5846c94cc018cb6 at ad3439c..61a3561. */

@@ -1,6 +1,6 @@
 // Matatu Rush progression plan: design data (single source for the generated tables in GAME-SYSTEM.md).
 // PLAN ONLY. Revised 2026-11-10 after Rada's progression research pack arrived
-// (/workspace/research/matatu-rush/kenya-matatu-progression-research.md, sections 0-5 plus addenda A, B, C).
+// ([box]/research/matatu-rush/kenya-matatu-progression-research.md, sections 0-5 plus addenda A, B, C).
 // Hub order follows the pack's section A.0 (a DESIGN SUGGESTION there, adopted here as the spine).
 // Every KSh value, seat-derived stat, catch chance and penalty in this file is a GAME BALANCING NUMBER.
 // None is a real fare, tariff, fine, vehicle price or legal rule. All are UNCONFIRMED defaults pending Ian.
@@ -709,7 +709,7 @@ const GATE_SHARE = 0.8;
 // ---------- revision 8.4: Respect play award, ladder and part gates (spec 12, sim only) ----------
 // AC-17 authorised by Ian 17 November 2026, 11:08 AM EAT (via Bazu).
 // Section 4.2 ladder: eight named tiers. Only the sim-facing tiers {at,name} are kept here; the game-facing
-// tier glosses live in /workspace/matatu-rush-build/js/data.js.
+// tier glosses live in js/data.js of the Career build.
 const RANKS84 = [
   { at: 0, name: 'Mgeni' }, { at: 50, name: 'Manamba' }, { at: 150, name: 'Dere' }, { at: 300, name: 'Pilot' },
   { at: 450, name: 'Msee wa Route' }, { at: 800, name: 'Mnoma' }, { at: 1200, name: 'Mkubwa wa Stage' }, { at: 1800, name: 'Legend ya Mtaa' }

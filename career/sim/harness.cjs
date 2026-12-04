@@ -1,10 +1,10 @@
 // Matatu Rush progression plan: simulation harness (PLAN ONLY, read-only against the game).
-// Loads /workspace/fable-game/js/core.js and js/game.js into a Node vm. It never writes to the game folder.
+// Loads the game's js/core.js and js/game.js into a Node vm. It never writes to the game folder.
 // To model vehicles and routes that do not exist yet, it applies IN-MEMORY text patches to a copy of
 // game.js so that a handful of hardcoded numbers become config values. Every patch asserts that its
 // target text exists exactly once, so this fails loudly if game.js changes.
 // WORKTREE COPY (rev 8.4 fixes 1 to 3, round 4, AC-17). Only this file differs from the plan sim (see README-WORKTREE.md).
-// The game dir is MR_GAME_DIR, else a --game-dir=PATH argument, else /workspace/fable-game (v1.0.0, the plan default).
+// The game dir is MR_GAME_DIR, else a --game-dir=PATH argument, else this Career build (the parent folder of sim/). The plan default was the v1.0.0 game.
 // A v1.0.0 game.js takes the original path below unchanged. A revision 8 game.js (it has MR.buildRunConfig) takes the
 // REV8 path: the v1 text patches have no targets there (rev 8 has those rules natively, driven by a frozen run config
 // g.cfg), so REV8_PATCHES below point the run config at a live view of this harness's MR.CONST values instead, and the
@@ -14,10 +14,11 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
 const argDir = (process.argv.find(a => a.startsWith('--game-dir=')) || '').slice('--game-dir='.length);
-const GAME = process.env.MR_GAME_DIR || argDir || '/workspace/fable-game';
+const GAME = process.env.MR_GAME_DIR || argDir || path.join(__dirname, '..');
 const GAME_FROM = process.env.MR_GAME_DIR ? 'MR_GAME_DIR' : argDir ? '--game-dir' : 'default';
 // unpatched v1.0.0 for the fidelity check of a rev 8 build (T1: patched rev 8 with DEFAULTS vs unpatched v1.0.0)
-const V1_DIR = process.env.MR_V1_DIR || '/workspace/fable-game';
+// optional: MR_V1_DIR, else sim/v1 if present. When no v1.0.0 tree is found, the v1 comparison in fidelity8 is skipped (same: null).
+const V1_DIR = process.env.MR_V1_DIR || path.join(__dirname, 'v1');
 
 const DSN = require('./design.cjs'), NPC = DSN.NPC;
 const PATCHES = [
@@ -635,16 +636,18 @@ function fidelity(seeds, maxT) {
 // REV8 (T1 on a rev 8 build): the patched rev 8 with DEFAULTS and the harness hooks installed (as in run()) must replay
 // unpatched v1.0.0 (V1_DIR) event for event (same), and unpatched rev 8 from the same dir (sameRev8). Both are reported.
 function fidelity8(seeds, maxT) {
-  const v1 = [fs.readFileSync(path.join(V1_DIR, 'js/core.js'), 'utf8'), fs.readFileSync(path.join(V1_DIR, 'js/game.js'), 'utf8')];
+  const hasV1 = fs.existsSync(path.join(V1_DIR, 'js/core.js')) && fs.existsSync(path.join(V1_DIR, 'js/game.js'));
+  const v1 = hasV1 ? [fs.readFileSync(path.join(V1_DIR, 'js/core.js'), 'utf8'), fs.readFileSync(path.join(V1_DIR, 'js/game.js'), 'utf8')] : null;
+  if (!hasV1) console.log('harness T1 (rev 8): no v1.0.0 tree at ' + V1_DIR + ' (set MR_V1_DIR); the v1.0.0 comparison is skipped (same: null)');
   const go = (MR, seed) => { const g = MR.createGame(); g.start(seed, true); while (g.mode === 'running' && g.time < maxT) g.step(); return g; };
   const key = g => JSON.stringify(g.log) + '|' + g.score + '|' + g.tick;
   const out = [];
   for (const seed of seeds) {
     const b = makeMR(true); installHX(b, { tripLen: 0, LM: null, overlap: null, zones: [] });
-    const gb = go(b, seed), gv = go(makeMR(false, v1), seed), ga = go(makeMR(false), seed);
-    out.push({ seed, same: key(gv) === key(gb), sameRev8: key(ga) === key(gb), events: gv.log.length, eventsRev8: gb.log.length, score: gv.score, scoreRev8: gb.score });
+    const gb = go(b, seed), gv = v1 ? go(makeMR(false, v1), seed) : null, ga = go(makeMR(false), seed);
+    out.push({ seed, same: gv ? key(gv) === key(gb) : null, sameRev8: key(ga) === key(gb), events: gv ? gv.log.length : null, eventsRev8: gb.log.length, score: gv ? gv.score : null, scoreRev8: gb.score });
   }
-  console.log('harness T1 (rev 8): ' + out.map(f => 'seed ' + f.seed + ' vs unpatched v1.0.0 ' + (f.same ? 'same' : 'DIFFERENT') + ' (' + f.events + ' events), vs unpatched rev 8 ' + (f.sameRev8 ? 'same' : 'DIFFERENT') + ' (' + f.eventsRev8 + ' events)').join('; '));
+  console.log('harness T1 (rev 8): ' + out.map(f => 'seed ' + f.seed + ' vs unpatched v1.0.0 ' + (f.same === null ? 'SKIPPED' : f.same ? 'same' : 'DIFFERENT') + ' (' + f.events + ' events), vs unpatched rev 8 ' + (f.sameRev8 ? 'same' : 'DIFFERENT') + ' (' + f.eventsRev8 + ' events)').join('; '));
   return out;
 }
 

@@ -12,7 +12,7 @@ This file records how the Career build is prepared for its own link. Nothing her
 
 ## Publish folder
 
-A static copy, ready to upload, lives at `/workspace/matatu-career-publish/`. It has only what the game needs to run: `index.html`, `css/`, `js/`, `fonts/`, plus a sha256 manifest and a short README. No tests, sim, docs, `out/`, `.build-logs`, or `node_modules`.
+A static copy, ready to upload, lives at `[box]/matatu-career-publish/`. It has only what the game needs to run: `index.html`, `css/`, `js/`, `fonts/`, plus a sha256 manifest and a short README. No tests, sim, docs, `out/`, `.build-logs`, or `node_modules`.
 
 Asset URLs are relative (`css/style.css`, `js/core.js`, fonts as `../fonts/...` from the stylesheet), so the folder works at a subpath such as `/matatu-career/` or `/career/`. There is no service worker and no IndexedDB.
 

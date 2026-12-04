@@ -4,7 +4,7 @@
    test-mode Respect bypass (AC-15), the version bump to 1.9.0 and ?v=1.9.0 cache-busting on each <script src=...>
    in index.html, plus the Banja string set of AC-18 (every new player-facing string present verbatim).
 
-   The expected tables are typed from /workspace/matatu-rush-plan/REV8-4-RESPECT.md sections 7.3, 7.4, 11 and the
+   The expected tables are typed from [box]/matatu-rush-plan/REV8-4-RESPECT.md sections 7.3, 7.4, 11 and the
    plan for R3, not read from the build. Nothing outside this repo is read or written.
 
    Run alone:  node tests/respect3-node.cjs        (also run as section 0m of node tests/run-tests.cjs) */

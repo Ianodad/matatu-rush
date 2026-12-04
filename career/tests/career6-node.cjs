@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Matatu Rush: phase 6 Career checks in Node (no browser). Revision 8.3: Headlights as a purchasable, Career-wide unlock.
-   AC-1 to AC-18 of /workspace/matatu-rush-plan/REV8-3-HEADLIGHTS.md section 9, as far as Node can see them (the screens
+   AC-1 to AC-18 of [box]/matatu-rush-plan/REV8-3-HEADLIGHTS.md section 9, as far as Node can see them (the screens
    are in tests/career6-browser.cjs):
      the shop item and its one write, Night lights "Needs headlights", the day gate in front of the unchanged roll,
      no extra roll and an unchanged trip seed, the village trip 4 seed, the four-trip bot path, gated trip = day trip,

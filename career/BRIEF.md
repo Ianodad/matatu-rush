@@ -1,6 +1,6 @@
 # Matatu Rush
 Goal: Build a delightful polished offline Nairobi arcade browser game using Claude Fable 5.2. You own design and implementation. This is an authorized autonomous game prototype on the box, no follow-up questions.
-Paths / cwd: /workspace/fable-game. All outputs inside this directory.
+Paths / cwd: [box]/fable-game. All outputs inside this directory.
 Launch: env -u ANTHROPIC_API_KEY claude --dangerously-skip-permissions --model claude-fable-5-2
 EVAL.md: Read first. Fill SELF-EVAL.md honestly with evidence and score /40.
 Codex: coordinator will independently review your completed phase. Do not launch nested coding agents or Codex yourself.

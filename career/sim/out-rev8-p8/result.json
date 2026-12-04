@@ -2477,7 +2477,7 @@
   }
  },
  "quick": false,
- "gameDir": "/workspace/fable-game",
+ "gameDir": "[box]/fable-game",
  "patches": 27,
  "fidelity": [
   {

@@ -1,6 +1,6 @@
 # Decisions (Career build repo)
 
-This file records decisions that apply to the Career build itself. The plan's decision log is /workspace/matatu-rush-plan/DECISIONS.md; its entry "Phase 6, Must-Pass 11: stale replay problems accepted as a known baseline" (lines 44 to 46, Ian, 13 November 2026, 7:25 PM EAT) is the accepted 10 referred to below. The plan folder is read only for builds, so this entry is kept here, next to the code it applies to.
+This file records decisions that apply to the Career build itself. The plan's decision log is [box]/matatu-rush-plan/DECISIONS.md; its entry "Phase 6, Must-Pass 11: stale replay problems accepted as a known baseline" (lines 44 to 46, Ian, 13 November 2026, 7:25 PM EAT) is the accepted 10 referred to below. The plan folder is read only for builds, so this entry is kept here, next to the code it applies to.
 
 ### Rev 8 engine econ sim baseline: 12 problems accepted (fixes 1 to 3, AC-17)
 
@@ -29,4 +29,4 @@ Why 11 and 12 appear: a one-step difference in when the lane count is read at la
 
 Reference: `.build-logs/fixes13-sim-r4-compare.txt` (with fixes13-sim-r4-worktree.log, fixes13-sim-r4-ab498db.log and fixes13-sim-r4-fable.log).
 
-The old baseline stays as it was: the econ sim on /workspace/fable-game (v1.0.0 engine, MR_GAME_DIR unset) lists the accepted 10 (fixes13-sim-r4-fable.log), and any problem beyond those 10 on that engine still blocks.
+The old baseline stays as it was: the econ sim on [box]/fable-game (v1.0.0 engine, MR_GAME_DIR unset) lists the accepted 10 (fixes13-sim-r4-fable.log), and any problem beyond those 10 on that engine still blocks.

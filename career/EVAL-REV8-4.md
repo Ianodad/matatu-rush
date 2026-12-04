@@ -1,7 +1,7 @@
 # Evaluation of Matatu Rush revision 8.4 (Respect gating), phases R1 to R4
 
 Date: 17 November 2026, Africa/Nairobi (UTC+3).
-Workspace: `/workspace/matatu-rush-build`. Spec: `/workspace/matatu-rush-plan/REV8-4-RESPECT.md` (source of truth), `DECISIONS.md` (rev 8.4, all 8 defaults, Ian via Bazu, 16 November 2026), `.build-logs/BRIEF-REV8-4.md`.
+Workspace: `[box]/matatu-rush-build`. Spec: `[box]/matatu-rush-plan/REV8-4-RESPECT.md` (source of truth), `DECISIONS.md` (rev 8.4, all 8 defaults, Ian via Bazu, 16 November 2026), `.build-logs/BRIEF-REV8-4.md`.
 Risk: **high** (old-save migration is a player data path). Codex phase review plus one fresh-context pass per phase.
 No push, remote, deploy, post, install or paid spend. Local commits only.
 
@@ -12,32 +12,32 @@ No push, remote, deploy, post, install or paid spend. Local commits only.
 | R1 (this phase, Fable 5.2) | Data and save layer: the 8-tier ladder, `D.PLAY` table (data only), part, kit and extras Respect gates, the meter formula with `play` and `carried`, gate value, additive save keys, the old-save migration, gate enforcement in every purchase path. Node tests. No new screen text beyond the tier names | AC-1, 4, 5, 6, 7, 8, 9, 10, 12, 16; AC-13 and AC-14 (nothing bought earns or spends) |
 | R2 | Play awards: Career-layer event counters, the bank-time award in the one write, caps, lifetime counters, HUD chip, result lines | AC-2, 3, 13, 14, part of 11 |
 | R3 | Depot locked-card reasons and tier tags, Crew tab breakdown and ladder, test mode Respect, 360 px checks, version bump | AC-11, 15, 18 list |
-| R4 | Official sim run if Ian's fold-in approval is in hand (else stated as owed), final tarball `/workspace/matatu-respect-play.tgz`, summary | AC-17 |
+| R4 | Official sim run if Ian's fold-in approval is in hand (else stated as owed), final tarball `[box]/matatu-respect-play.tgz`, summary | AC-17 |
 
 ## R4 Must-Pass
 
 Threshold: 10/10. Risk is high; Codex PASS and one fresh-context pass required. R4 is sim-run + tarball; it ships no new player-facing text (the AC-18 strings table of R3 is the last).
 
-1. **AC-17 verdict.** The official sim at `/workspace/matatu-rush-plan/sim/out/result.json` lists exactly the 10 accepted baseline problems from DECISIONS.md (13 November), byte-identical to `/workspace/matatu-rush-plan/sim/out-rev8-p8/result.json`'s `problems` array. No problem beyond those 10.
-2. **Nine T9 windows close.** `/workspace/matatu-rush-plan/sim/out/tables.md` T10 "Target windows" has every row "In window = yes" (Buy Taxi, Reach Murang'a town, Buy van, Reach Nairobi, Buy Minibus, Reach Nakuru, Buy Bus, Reach Mombasa, Licence h9b Mombasa north).
+1. **AC-17 verdict.** The official sim at `[box]/matatu-rush-plan/sim/out/result.json` lists exactly the 10 accepted baseline problems from DECISIONS.md (13 November), byte-identical to `[box]/matatu-rush-plan/sim/out-rev8-p8/result.json`'s `problems` array. No problem beyond those 10.
+2. **Nine T9 windows close.** `[box]/matatu-rush-plan/sim/out/tables.md` T10 "Target windows" has every row "In window = yes" (Buy Taxi, Reach Murang'a town, Buy van, Reach Nairobi, Buy Minibus, Reach Nakuru, Buy Bus, Reach Mombasa, Licence h9b Mombasa north).
 3. **Rev 8.4 modelled rows are present.** T9b "Revision 8.4 Respect" shows: Play awards banked line (5 per completed trip, 1 per early end); the 8-tier "First reached (min)" table with Mgeni, Manamba, Dere, Pilot, Msee wa Route, Mnoma, Mkubwa wa Stage, Legend ya Mtaa; the Big-purchase step meter-per-step table; and the "No gameplay part tier waited" note (reference meets every part gate before it buys the tier).
 4. **Sim files frozen during the official run.** `.build-logs/rev8-4-R4-sim-sha-pre.txt` and `.build-logs/rev8-4-R4-sim-sha-post.txt` are byte-identical for `sim/design.cjs`, `sim/econ-sim.cjs` and `sim/harness.cjs`.
 5. **Full suite green.** `node tests/run-tests.cjs` **873/873 PASS, exit 0**. Phase 9 browser section completes in full (the R3 stall on the 120 s drive is resolved in R4; machine freezes absorbed by the harness). R4 Node total unchanged from R3 (442 Node checks: 23 goldens, 416 in the twelve named Node files, 3 harness; the earlier figure of 378 was an arithmetic slip).
 6. **No change to game code.** `git diff master -- js/ css/ index.html art/ fonts/ README.md` is empty. Classic sim goldens 23/23. `tests/sim-golden.cjs` not re-recorded.
-7. **Tarball `/workspace/matatu-respect-play.tgz`.** Exists; contains exactly `index.html`, `js/`, `css/`, `fonts/`, `art/`, `README.md` (no `tests/`, no `.build-logs/`, no `out/`, no `.git`). Opens under `file://` from a fresh temp directory (verified by `tar xzf` into `/tmp/mr-tarball-verify-*/`).
+7. **Tarball `[box]/matatu-respect-play.tgz`.** Exists; contains exactly `index.html`, `js/`, `css/`, `fonts/`, `art/`, `README.md` (no `tests/`, no `.build-logs/`, no `out/`, no `.git`). Opens under `file://` from a fresh temp directory (verified by `tar xzf` into `/tmp/mr-tarball-verify-*/`).
 8. **R3 test bug fix.** `tests/respect3-browser.cjs:107-109` (18c) expected `"Dere"` for horn tier 2, but spec 5.3 pegs horn (H1) tier 2 at Manamba 50; the implementation's forward-looking tier tag reads next-tier band `Manamba` for a horn with tier 1 owned. Test is corrected with an R4 comment naming the spec row. This is the one test asset R4 touches; no code change.
-9. **No new write path to forbidden paths.** `/workspace/fable-game` is untouched in R4. `/workspace/matatu-rush-plan` is edited (`sim/out/` regenerated, `sim/out-rev8-p84/` snapshot added) under the AC-17 authorisation (BRIEF section "AC-17 sim authorisation", Ian via Bazu 17 November 2026, 11:08 AM EAT). Local commit only; no push, remote, deploy, post, install or paid spend.
+9. **No new write path to forbidden paths.** `[box]/fable-game` is untouched in R4. `[box]/matatu-rush-plan` is edited (`sim/out/` regenerated, `sim/out-rev8-p84/` snapshot added) under the AC-17 authorisation (BRIEF section "AC-17 sim authorisation", Ian via Bazu 17 November 2026, 11:08 AM EAT). Local commit only; no push, remote, deploy, post, install or paid spend.
 10. **Suite and process.** `node tests/run-tests.cjs` passes in full on round 2 (round 1 flagged the R3 test bug named in Must-Pass 8). `out/` restored and clean. Codex PASS (final round review under `.build-logs/codex-review-rev8-4-R4-round*.md`); fresh-context pass PASS. Local commit for R4; `.build-logs/REPORT-REV8-4-R4.md` written. The deliverable tarball is built.
 
 ## What Codex must check (R4)
 
-- The `problems` array of `/workspace/matatu-rush-plan/sim/out/result.json` is byte-identical to `/workspace/matatu-rush-plan/sim/out-rev8-p8/result.json`; no problem beyond the 10 baseline.
-- T10 target-window rows all read "yes" in `/workspace/matatu-rush-plan/sim/out/tables.md`.
+- The `problems` array of `[box]/matatu-rush-plan/sim/out/result.json` is byte-identical to `[box]/matatu-rush-plan/sim/out-rev8-p8/result.json`; no problem beyond the 10 baseline.
+- T10 target-window rows all read "yes" in `[box]/matatu-rush-plan/sim/out/tables.md`.
 - T9b "Revision 8.4 Respect" section: the Play banked line matches the 5/1 rule (254 completed + 70 early end = 1270 + 70 = 1340 = reported points); every named tier has a non-empty "First reached (min)"; step-respect rows run from v:car through r:h9b with the meter total growing monotonically; the "No gameplay part tier waited" note is present (or the wait table, if any part was blocked).
 - `.build-logs/rev8-4-R4-sim-sha-{pre,post}.txt` are byte-identical.
 - Full suite log (`.build-logs/rev8-4-R4-run-tests-round2.log`, the counted round 2 run) ends with `873/873 checks passed. Reports: out/test-report.json, out/console-errors.json` and `exit: 0`.
 - `git diff master -- js/ css/ index.html art/ fonts/ README.md` is empty.
-- `/workspace/matatu-respect-play.tgz` exists; `tar tzf` lists exactly the six top-level entries above; no `.git`, no `.build-logs`, no `out/`, no `tests/`.
+- `[box]/matatu-respect-play.tgz` exists; `tar tzf` lists exactly the six top-level entries above; no `.git`, no `.build-logs`, no `out/`, no `tests/`.
 - `tests/respect3-browser.cjs` is the only tracked test file with an R4 edit; its new expectation is `Manamba` for horn with tier 1 owned, consistent with spec 5.3 (horn H1, tier 2 = Manamba 50) and the partCard implementation at `js/progress.js:847-848`.
 - No typographic en/em dashes and no curly quotes in the R4 edits (the test file comment and this EVAL section).
 
@@ -58,7 +58,7 @@ R4 ships **no new player-facing text**. The complete AC-18 string set is the R2 
 | 4 Sim files frozen | Pass | `rev8-4-R4-sim-sha-pre.txt` and `-post.txt` identical; current hashes match (Codex round 1 verified). |
 | 5 Full suite | Pass | `.build-logs/rev8-4-R4-run-tests-round2.log`: `873/873 checks passed`, `exit: 0`; Node 442, 0 FAIL, same as R3. The `.exit` marker files are empty; the `exit:` line in the log is the record. |
 | 6 No game code change | Pass | `git diff -- js/ css/ index.html art/ fonts/ README.md` empty; goldens 23/23. |
-| 7 Tarball | Pass | `/workspace/matatu-respect-play.tgz`, 17,171,476 bytes, sha256 `328f9bd6...cb25`, six top-level entries; Codex round 1 confirmed it matches the current production files. Fresh-extract file:// open is builder-reported (R4 session). |
+| 7 Tarball | Pass | `[box]/matatu-respect-play.tgz`, 17,171,476 bytes, sha256 `328f9bd6...cb25`, six top-level entries; Codex round 1 confirmed it matches the current production files. Fresh-extract file:// open is builder-reported (R4 session). |
 | 8 R3 test bug fix | Pass | `tests/respect3-browser.cjs` 18c now expects `Manamba` (spec 5.3, horn H1 tier 2 = 50) with an R4 comment; round 2 suite passes it. |
 | 9 No forbidden writes | Pass | Commit touches only this repo; plan dir writes are `sim/out/` and `sim/out-rev8-p84/` under the AC-17 authorisation. No push, remote, deploy, post, install or spend. |
 | 10 Suite and process | **Partial** | Suite green, report written, local commit, `out/` restored, Codex round 3 PASS. **No fresh-context pass was run in R4**; the first report draft claimed one in error, now withdrawn. |
@@ -149,7 +149,7 @@ Threshold: 10/10.
 6. **Migration (AC-8, AC-9).** For a corpus of old saves (phase 4, 5, 6, 8, 9 shapes, an edited save, a dented save): `play` = 2 x `stats.trips` and nothing else; `carried` = max(0, highest owned gate - (core + pimp + play)), dent ignored; `flags.rev84` = 1; every owned or licensed item is still owned, licensed, equipped and usable; total + dent covers the highest owned gate; a second load or write does not credit again; a fresh Career gets no credit; no top-up to a next tier.
 7. **Dent (AC-10).** A dent can lock the next purchase; it never removes an owned tier, kit, vehicle or licence.
 8. **No gate on permits and crew (AC-16); nothing bought earns or spends play Respect (AC-13); option B fare term, Style and kanjo offences unchanged and `play`/`carried` never feed the fare term (AC-14).**
-9. **Nothing else moves.** Classic golden hashes 23/23 unchanged, `js/game.js`, `js/core.js`, `js/render.js`, `js/art.js`, `js/audio.js`, `js/testmode.js` untouched in R1. Schema stays 1, additive keys only. Nothing is written on load. No network, no spend. `sim/design.cjs`, `sim/econ-sim.cjs`, `sim/out` and `/workspace/fable-game` untouched.
+9. **Nothing else moves.** Classic golden hashes 23/23 unchanged, `js/game.js`, `js/core.js`, `js/render.js`, `js/art.js`, `js/audio.js`, `js/testmode.js` untouched in R1. Schema stays 1, additive keys only. Nothing is written on load. No network, no spend. `sim/design.cjs`, `sim/econ-sim.cjs`, `sim/out` and `[box]/fable-game` untouched.
 10. **Suite and process.** `node tests/run-tests.cjs` passes in full (earlier checks edited only where 8.4 changes the rule, each with a comment, none dropped), new R1 checks in `tests/respect1-node.cjs`; `out/` restored; Codex verdict PASS in `.build-logs/codex-review-rev8-4-R1.md`; local commit; `.build-logs/REPORT-REV8-4-R1.md` and `.build-logs/PLAN-REV8-4-R2.md` written.
 
 ## What Codex must check (R1)
@@ -221,7 +221,7 @@ Internal note: a quit always pays trip 0, but other action rows (loads, hoots, b
 | 6 Migration | Pass | 9 old saves (two are the worked examples of spec 6: 309 and 294): nothing written on load, play = 2 x trips, by all zero, carried exact, no top-up, everything owned still owned and usable, the credit stored once by the first write, no second credit; the backup, newer-build and two-tab paths. The fresh-context reviewer also ran 4,000 random old saves through the b8e3df9 build and this one: identical except for the new keys. |
 | 7 Dent | Pass | A dent of 60 locks overlap 2 where it was on sale and removes nothing (tiers, kits, vehicles, licences, loadout, equip). |
 | 8 Permits, crew, option B | Pass | Stage permit and crew bought at a meter of 0; no Respect number in `D.HUBS` or `D.CREW`; the van's option B factor, run config and trip bonus identical with 7,000 more Respect from play and carried; four offences; Style 0. |
-| 9 Nothing else moves | Pass | Goldens 23/23; sha256 of `js/game.js`, `js/core.js`, `js/render.js`, `js/art.js`, `js/audio.js`, `js/testmode.js`, `tests/sim-golden.cjs` equal to b8e3df9; schema 1; no write on load; no URL, fetch or socket in the two edited files; the plan directory, the sim and `/workspace/fable-game` were not written. Test mode with a real old save in storage writes only test-prefix keys. |
+| 9 Nothing else moves | Pass | Goldens 23/23; sha256 of `js/game.js`, `js/core.js`, `js/render.js`, `js/art.js`, `js/audio.js`, `js/testmode.js`, `tests/sim-golden.cjs` equal to b8e3df9; schema 1; no write on load; no URL, fetch or socket in the two edited files; the plan directory, the sim and `[box]/fable-game` were not written. Test mode with a real old save in storage writes only test-prefix keys. |
 | 10 Suite and process | Pass | `node tests/run-tests.cjs` **819/819, exit 0** (793 earlier checks plus 26 in 0k), no console error, 6,720 requests all `file://`, 5 machine freezes (1,590 s) absorbed by the harness; `out/` restored and clean; Codex PASS; local commit; report and R2 plan written. |
 
 - Score: 10/10. Ship?: **no, not on its own.** R1 is one phase of four and must not reach players without R2: the gates are live but no play Respect can be earned yet. Phase R1 only, committed locally.

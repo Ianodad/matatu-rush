@@ -9,7 +9,7 @@ Fully offline: static HTML, CSS and classic scripts. No build step, no dependenc
 Open `index.html` in a browser. Double-click it, or use a `file://` URL:
 
 ```
-file:///workspace/fable-game/index.html
+index.html
 ```
 
 Sound starts only after you press Start (or any key or tap in a run). Best score is stored in `localStorage` on this device.

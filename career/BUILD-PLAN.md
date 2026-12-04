@@ -1,8 +1,8 @@
 # Matatu Rush build plan
 
-Workspace: `/workspace/matatu-rush-build`
-Source of truth: `/workspace/matatu-rush-plan/GAME-SYSTEM.md` (revision 7.2 baseline, Codex PASS 11 November 2026, afternoon, Africa/Nairobi). Revisions 8, 8.1, 8.2 and 8.3 are folded into it by phases 6 to 9, with accepted answers in `/workspace/matatu-rush-plan/DECISIONS.md`.
-This copy was cloned from `/workspace/fable-game` at `c5e0764` and has no remotes. The original first-pass build is left as it is. Do not add a remote, do not push, and do not change the live site `ianodad.github.io/matatu-rush`.
+Workspace: `[box]/matatu-rush-build`
+Source of truth: `[box]/matatu-rush-plan/GAME-SYSTEM.md` (revision 7.2 baseline, Codex PASS 11 November 2026, afternoon, Africa/Nairobi). Revisions 8, 8.1, 8.2 and 8.3 are folded into it by phases 6 to 9, with accepted answers in `[box]/matatu-rush-plan/DECISIONS.md`.
+This copy was cloned from `[box]/fable-game` at `c5e0764` and has no remotes. The original first-pass build is left as it is. Do not add a remote, do not push, and do not change the live site `ianodad.github.io/matatu-rush`.
 
 ## Phase 0 (no code this run)
 
@@ -48,7 +48,7 @@ Acceptance criteria:
 - Tests: `node tests/run-tests.cjs` from this folder.
 - Independent Codex review, review only, then a local commit only after PASS. No push.
 
-The planning harness in `/workspace/matatu-rush-plan/sim/harness.cjs` shows the intended in-memory config shape. Use it as a guide, but implement the real API in `js/game.js`. Do not write to `/workspace/fable-game` or `/workspace/matatu-rush-plan`.
+The planning harness in `[box]/matatu-rush-plan/sim/harness.cjs` shows the intended in-memory config shape. Use it as a guide, but implement the real API in `js/game.js`. Do not write to `[box]/fable-game` or `[box]/matatu-rush-plan`.
 
 ## Phase 2 (next, not this run): Career core at the village
 
@@ -86,7 +86,7 @@ Status: closed. Committed locally as `94dc92e`, `MR.VERSION` 1.4.0, schema 1, te
 
 ## The revision 8 drop: phases 6 to 9 (folded 12 November 2026)
 
-Ian, via Bazu, 12 November 2026, 1:31 PM Africa/Nairobi: "continue with recommendation as Fable and continue". The accepted answers are in `/workspace/matatu-rush-plan/DECISIONS.md`. The handover plan, with the full acceptance criteria, tests, sim rule and string list per phase, is `/workspace/matatu-rush-plan/REV8-NEXT-PHASE-PLAN.md`. The specs are `REV8-RESPECT.md`, `REV8-1-LANES.md`, `REV8-2-NITRO-OVERLAP.md` and `REV8-3-HEADLIGHTS.md` in the plan folder. This section is the short list. Where it and a spec disagree, the spec plus DECISIONS.md wins, and the builder says so in NOTES. One packaging exception is already recorded under Phase 7: the Melody horn (Hooter style 2) ships in Phase 7 with drop 19, not with drop 33 Looks as listed in REV8-RESPECT.md section 13.2. That is a packaging choice only, not a change to kit rules, and the next worker must not move it back to Looks.
+Ian, via Bazu, 12 November 2026, 1:31 PM Africa/Nairobi: "continue with recommendation as Fable and continue". The accepted answers are in `[box]/matatu-rush-plan/DECISIONS.md`. The handover plan, with the full acceptance criteria, tests, sim rule and string list per phase, is `[box]/matatu-rush-plan/REV8-NEXT-PHASE-PLAN.md`. The specs are `REV8-RESPECT.md`, `REV8-1-LANES.md`, `REV8-2-NITRO-OVERLAP.md` and `REV8-3-HEADLIGHTS.md` in the plan folder. This section is the short list. Where it and a spec disagree, the spec plus DECISIONS.md wins, and the builder says so in NOTES. One packaging exception is already recorded under Phase 7: the Melody horn (Hooter style 2) ships in Phase 7 with drop 19, not with drop 33 Looks as listed in REV8-RESPECT.md section 13.2. That is a packaging choice only, not a change to kit rules, and the next worker must not move it back to Looks.
 
 Rules for all four phases:
 
@@ -163,7 +163,7 @@ Coast link with the rare elephant full stop, island loop, Coast heat as visual o
 
 ## Standing limits
 
-No typographic en or em dashes. No paid APIs or Higgsfield credits. No installs. No posts, no deploys, no pushes. Files under `/workspace` only, and nothing is written to `/workspace/fable-game`. Schema stays 1. Never a paid API key.
+No typographic en or em dashes. No paid APIs or Higgsfield credits. No installs. No posts, no deploys, no pushes. Files under `[box]` only, and nothing is written to `[box]/fable-game`. Schema stays 1. Never a paid API key.
 
 Models: for phases 1 to 5 Claude Code used Opus or Sonnet. For the revision 8 drop (the fold and phases 6 to 9) Ian has authorised Fable 5.2 (`claude-fable-5-2`), 12 November 2026, 1:31 PM Africa/Nairobi, via Bazu. Launch without a paid key (`env -u ANTHROPIC_API_KEY`). Each worker records the model it actually ran in its SELF-EVAL. The old phases 10 to 13 keep the earlier rule until Ian says otherwise.
 
