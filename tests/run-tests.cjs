@@ -721,7 +721,8 @@ async function overlapBrowserChecks(browser) {
           const hb = q.horn.meter, ln = q.player.lane;
           await page.keyboard.press('Space'); await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowRight'); await sleep(60);
           const rr = await read(page, 0), q2 = rr.s;
-          const mine = rr.e.filter((x) => x.t >= q.time);
+          /* by sequence id, not time: snapshot time is rounded to 0.01 s, event t to 0.001 s, so t >= time drops a same-tick event about half the time */
+          const mine = rr.e.filter((x) => x.i > q.eventCount);
           return { hornEmpty: mine.filter((x) => x.type === 'hornEmpty' && x.reason === 'overlap').length, horn: mine.filter((x) => x.type === 'horn').length, lane: mine.filter((x) => x.type === 'lane' || x.type === 'bump').length, nitro: q2.horn.nitro, meterBefore: hb, meterAfter: q2.horn.meter, laneBefore: ln, laneAfter: q2.player.lane };
         }
       });
